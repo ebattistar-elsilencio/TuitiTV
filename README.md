@@ -1,0 +1,20 @@
+# Tuiti TV
+
+App de IPTV para Google TV / Android TV. No trae canales: las listas `.m3u` se agregan
+escaneando un QR con el celular, y quedan guardadas en la TV.
+
+## Uso
+- **Agregar una lista:** "+ Agregar lista", escanear el QR (celular y TV en el mismo Wi-Fi) y elegir una de iptv-org o pegar una dirección.
+- **Actualización:** al abrir la app, si la lista activa tiene más de un día. Si falla, sigue la última copia.
+- **Favoritos:** mantener OK sobre un canal, o mientras se lo mira.
+- **Reproductor:** ▲▼ o CH+/CH- cambian de canal. Si uno no responde, salta al siguiente.
+
+## Compilar
+Con JDK 17, Android SDK 34 y Gradle 8.2: `gradle testDebugUnitTest assembleDebug`.
+También lo compila GitHub Actions y deja el APK como artefacto.
+
+## Instalar en la TV
+Activar la depuración en las opciones de desarrollador y:
+
+    adb connect IP_DE_LA_TV
+    adb install -r app/build/outputs/apk/debug/app-debug.apk

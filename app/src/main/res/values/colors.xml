@@ -1,0 +1,9 @@
+<resources>
+    <color name="bg">#0E1420</color>
+    <color name="surface">#1A2333</color>
+    <color name="selected">#2A3A57</color>
+    <color name="accent">#FFC24B</color>
+    <color name="text">#F2F5FA</color>
+    <color name="text_dim">#9AA8BF</color>
+    <color name="logo_bg">#2F6FB5</color>
+</resources>

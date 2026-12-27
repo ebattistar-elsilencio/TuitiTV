@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tuiti TV</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 560px; padding: 20px 16px 48px; background: #0E1420; color: #F2F5FA; font: 17px/1.45 system-ui, sans-serif; }
+  h1 { font-size: 24px; margin: 0 0 16px; }
+  h2 { font-size: 18px; margin: 28px 0 10px; }
+  input, select, button { width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 8px; border: 1px solid #3A4A66; background: #1A2333; color: inherit; font: inherit; margin-bottom: 10px; }
+  button { background: #FFC24B; border: 0; color: #14100A; font-weight: 600; }
+  button:disabled { opacity: .5; }
+  :focus-visible { outline: 3px solid #8FC1FF; outline-offset: 2px; }
+  label { display: block; color: #9AA8BF; font-size: 15px; margin-bottom: 4px; }
+  #status { position: sticky; top: 0; padding: 12px 14px; border-radius: 8px; background: #2A3A57; margin-bottom: 14px; }
+  #status.bad { background: #6B2430; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #24304A; }
+  li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  li button { width: auto; min-height: 44px; margin: 0; background: #33445F; color: #F2F5FA; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<h1>Tuiti TV</h1>
+<div id="status" role="status" hidden></div>
+
+<form id="login" hidden>
+  <label for="code">Código que se ve en la TV</label>
+  <input id="code" autocomplete="off" autocapitalize="characters" maxlength="6" required>
+  <button>Entrar</button>
+</form>
+
+<main id="main" hidden>
+  <h2>Listas públicas de iptv-org</h2>
+  <form id="pick">
+    <label for="kind">Elegir por</label>
+    <select id="kind">
+      <option value="countries">País</option>
+      <option value="languages">Idioma</option>
+      <option value="categories">Categoría</option>
+      <option value="all">Todos los canales del mundo</option>
+    </select>
+    <div id="itemBox">
+      <label for="item">Lista</label>
+      <select id="item"></select>
+    </div>
+    <button>Enviar a la TV</button>
+  </form>
+
+  <h2>Otra lista</h2>
+  <form id="custom">
+    <label for="url">Dirección (.m3u o .m3u8)</label>
+    <input id="url" type="url" inputmode="url" placeholder="https://" autocomplete="off" required>
+    <label for="name">Nombre (opcional)</label>
+    <input id="name" maxlength="60" autocomplete="off">
+    <button>Enviar a la TV</button>
+  </form>
+
+  <h2>Listas en la TV</h2>
+  <ul id="lists"></ul>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const BASE = 'https://iptv-org.github.io/iptv/';
+// Países que hoy tienen lista en iptv-org.
+const COUNTRIES = 'AF AX AL DZ AD AO AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BO BQ BA BR VG BN BG BF BI KH CM CA CV TD CL CN CO KM CR HR CU CW CY CZ CD DK DO EC EG SV GQ ER EE ET FO FJ FI FR GF PF GM GE DE GH GR GL GP GU GT GG GN GY HT HN HK HU IS IN ID IR IQ IE IL IT CI JM JP JO KZ KE XK KW KG LA LV LB LY LI LT LU MO MG MW MY MV ML MT MQ MR MU MX MD MC MN ME MA MZ MM NA NP NL NC NZ NI NE NG KP MK NO OM PK PS PA PG PY PE PH PL PT PR QA CG RO RU RW RE KN LC VC WS SM SA SN RS SL SG SX SK SI SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TG TT TN TR TM UG UA AE UK US UY UZ VA VE VN EH YE ZW'.split(' ');
+const LANGUAGES = 'spa eng por ita fra deu cat glg eus grn que nld swe nor dan fin pol ces slk hun ron bul ell tur rus ukr srp hrv ara heb fas hin urd ben tam tel zho jpn kor vie tha ind'.split(' ');
+const CATEGORIES = { animation:'Animación', auto:'Autos', business:'Negocios', classic:'Clásicos', comedy:'Comedia', cooking:'Cocina', culture:'Cultura', documentary:'Documentales', education:'Educación', entertainment:'Entretenimiento', family:'Familia', general:'General', kids:'Infantiles', legislative:'Legislativo', lifestyle:'Estilo de vida', movies:'Películas', music:'Música', news:'Noticias', outdoor:'Aire libre', public:'Públicos', relax:'Relax', religious:'Religiosos', science:'Ciencia', series:'Series', shop:'Compras', sports:'Deportes', travel:'Viajes', weather:'Clima' };
+
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function names(type, codes, fix = c => c) {
+  let dn; try { dn = new Intl.DisplayNames(['es'], { type }); } catch (e) {}
+  return codes.map(c => { let n; try { n = dn && dn.of(fix(c)); } catch (e) {} return [c.toLowerCase(), cap(n || c)]; });
+}
+const OPTIONS = {
+  countries: names('region', COUNTRIES, c => c === 'UK' ? 'GB' : c),
+  languages: names('language', LANGUAGES),
+  categories: Object.entries(CATEGORIES),
+};
+for (const k in OPTIONS) OPTIONS[k].sort((a, b) => a[1].localeCompare(b[1], 'es'));
+
+let code = decodeURIComponent(location.hash.slice(1));
+
+function status(text, bad) {
+  $('status').textContent = text;
+  $('status').className = bad ? 'bad' : '';
+  $('status').hidden = !text;
+}
+
+async function api(path, body) {
+  let res;
+  try {
+    res = await fetch('/api/' + path, {
+      method: body ? 'POST' : 'GET',
+      headers: { 'X-Code': code, 'Content-Type': 'application/json; charset=utf-8' },
+      body: body && JSON.stringify(body),
+    });
+  } catch (e) {
+    throw new Error('No hay conexión con la TV. Fijate que siga abierta la pantalla del código QR.');
+  }
+  const data = await res.json();
+  if (res.status === 401) { $('main').hidden = true; $('login').hidden = false; }
+  if (!res.ok) throw new Error(cap(data.error));
+  return data;
+}
+
+function render({ lists }) {
+  $('login').hidden = true;
+  $('main').hidden = false;
+  $('lists').replaceChildren(...lists.map(l => {
+    const li = document.createElement('li'), span = document.createElement('span'), b = document.createElement('button');
+    span.textContent = `${l.name} (${l.count} canales)`;
+    b.textContent = 'Borrar';
+    b.setAttribute('aria-label', 'Borrar ' + l.name);
+    b.onclick = () => confirm(`¿Borrar “${l.name}” de la TV?`) && run('Borrando…', () => api('remove', { id: l.id }), 'Lista borrada');
+    li.append(span, b);
+    return li;
+  }));
+  if (!lists.length) $('lists').textContent = 'Todavía no hay ninguna.';
+}
+
+async function run(busy, action, done) {
+  const buttons = document.querySelectorAll('button');
+  buttons.forEach(b => b.disabled = true);
+  status(busy);
+  try { render(await action()); status(done); return true; }
+  catch (e) { status(e.message, true); return false; }
+  finally { document.querySelectorAll('button').forEach(b => b.disabled = false); }
+}
+
+const send = (name, url) => run('La TV está descargando la lista…', () => api('add', { name, url }), 'Listo, ya está en la TV');
+
+function fill() {
+  const kind = $('kind').value;
+  $('itemBox').hidden = kind === 'all';
+  if (kind === 'all') return;
+  $('item').replaceChildren(...OPTIONS[kind].map(([value, text]) => new Option(text, value)));
+  $('item').value = { countries: 'ar', languages: 'spa', categories: 'news' }[kind];
+}
+
+$('kind').onchange = fill;
+$('pick').onsubmit = e => {
+  e.preventDefault();
+  const kind = $('kind').value;
+  if (kind === 'all') send('Todo el mundo', BASE + 'index.m3u');
+  else send($('item').selectedOptions[0].text, `${BASE}${kind}/${$('item').value}.m3u`);
+};
+$('custom').onsubmit = async e => {
+  e.preventDefault();
+  if (await send($('name').value, $('url').value)) $('custom').reset();
+};
+$('login').onsubmit = e => {
+  e.preventDefault();
+  code = $('code').value.trim().toUpperCase();
+  run('Conectando…', () => api('lists'), '');
+};
+
+fill();
+if (code) run('Conectando…', () => api('lists'), ''); else $('login').hidden = false;
+</script>
+</body>
+</html>

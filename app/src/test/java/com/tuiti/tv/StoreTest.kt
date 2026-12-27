@@ -1,0 +1,88 @@
+package com.tuiti.tv
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+
+class StoreTest {
+    @get:Rule val tmp = TemporaryFolder()
+
+    private var remote = m3u("http://viejo")
+    private val dir get() = File(tmp.root, "listas")
+    private fun m3u(url: String) = "#EXTM3U\n#EXTINF:-1 tvg-id=\"5tv\",5tv ñ\n$url\n"
+    private fun store() = Store(dir) { remote }
+
+    @Test fun `listas favoritos y ultimo canal sobreviven al reinicio`() {
+        val store = store()
+        val list = store.add("Argentina", "https://x/ar.m3u")
+        val channel = store.channels(list.id).single()
+        store.toggleFavorite(channel)
+        store.setLast(channel)
+        store.startOnLast = true
+
+        val again = store()
+        assertEquals(list, again.activeList())
+        assertEquals(listOf(channel), again.channels(list.id))
+        assertTrue(again.isFavorite(channel))
+        assertEquals(channel, again.lastChannel)
+        assertTrue(again.startOnLast)
+    }
+
+    @Test fun `si falla la actualizacion queda la ultima copia`() {
+        val store = store()
+        val list = store.add("", "https://x/ar.m3u")
+        remote = "<html>error</html>"
+        assertThrows(IOException::class.java) { store.refresh(list.id) }
+        assertEquals("http://viejo", store.channels(list.id).single().url)
+        assertEquals("ar", store.lists().single().name)
+    }
+
+    @Test fun `la misma direccion no se duplica y el favorito toma la url nueva`() {
+        val store = store()
+        val list = store.add("Mia", "https://x/ar.m3u")
+        store.toggleFavorite(store.channels(list.id).single())
+        remote = m3u("http://nuevo")
+        store.add("", "https://x/ar.m3u")
+        assertEquals("Mia", store.lists().single().name)
+        store.syncFavorites(store.channels(list.id))
+        assertEquals("http://nuevo", store.favorites().single().url)
+    }
+
+    @Test fun `un estado danado no impide abrir`() {
+        dir.mkdirs()
+        File(dir, "estado.json").writeText("{roto")
+        assertTrue(store().lists().isEmpty())
+    }
+
+    @Test fun `el celular necesita el codigo para agregar una lista`() {
+        val store = store()
+        val server = PhoneServer(0, "ABC234", "<html>ñ</html>", store) {}
+        server.start(5_000, true)
+        try {
+            fun add(code: String): Int {
+                val c = URL("http://127.0.0.1:${server.listeningPort}/api/add").openConnection() as HttpURLConnection
+                c.requestMethod = "POST"
+                c.doOutput = true
+                c.setRequestProperty("X-Code", code)
+                c.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                c.outputStream.use { it.write("""{"name":"Español","url":"https://x/l.m3u"}""".toByteArray()) }
+                return c.responseCode
+            }
+            assertEquals(401, add("MAL"))
+            assertTrue(store.lists().isEmpty())
+            assertEquals(200, add("abc234"))
+            assertEquals("Español", store.lists().single().name)
+            assertFalse(store.lists().single().id.isEmpty())
+        } finally {
+            server.stop()
+        }
+    }
+}
