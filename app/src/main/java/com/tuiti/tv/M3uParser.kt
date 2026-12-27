@@ -14,8 +14,6 @@ data class Channel(
 }
 
 object M3uParser {
-    private val ATTR = Regex("""([\w-]+)="([^"]*)"""")
-
     fun parse(text: String): List<Channel> {
         val out = ArrayList<Channel>()
         var info: String? = null
@@ -51,7 +49,7 @@ object M3uParser {
     }
 
     private fun channel(info: String, rawUrl: String, extGroup: String, agent: String, referrer: String): Channel? {
-        val attrs = ATTR.findAll(info).associate { it.groupValues[1].lowercase() to it.groupValues[2].trim() }
+        val attrs = attributes(info)
         // Algunas listas agregan los headers a la dirección: url|User-Agent=x&Referer=y
         val url = rawUrl.substringBefore('|').trim()
         if (!url.startsWith("http://", true) && !url.startsWith("https://", true)) return null
@@ -70,6 +68,22 @@ object M3uParser {
             userAgent = first(agent, attrs["http-user-agent"], attrs["user-agent"], inline["user-agent"]),
             referrer = first(referrer, attrs["http-referrer"], attrs["http-referer"], inline["referer"], inline["referrer"]),
         )
+    }
+
+    /** Lee nombre="valor". A mano porque las expresiones regulares son lentas en la TV. */
+    private fun attributes(info: String): Map<String, String> {
+        val out = HashMap<String, String>()
+        var from = 0
+        while (true) {
+            val equals = info.indexOf("=\"", from)
+            if (equals < 0) return out
+            val end = info.indexOf('"', equals + 2)
+            if (end < 0) return out
+            var start = equals
+            while (start > from && (info[start - 1].isLetterOrDigit() || info[start - 1] == '-' || info[start - 1] == '_')) start--
+            if (start < equals) out[info.substring(start, equals).lowercase()] = info.substring(equals + 2, end).trim()
+            from = end + 1
+        }
     }
 
     /** El nombre empieza en la primera coma que no está entre comillas. */

@@ -19,11 +19,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.text.Normalizer
 
 private const val FAVORITES = "\u0000favoritos"
 private const val ALL = "\u0000todos"
-private const val NO_GROUP = "\u0000sin"
 private const val COLUMNS = 4
 private const val DAY_MS = 24 * 60 * 60 * 1000L
 
@@ -106,16 +104,14 @@ class MainActivity : AppCompatActivity() {
         listsButton.text = if (list == null) "Sin listas" else "${list.name}  ▾"
         loadJob?.cancel()
         loadJob = lifecycleScope.launch {
-            val loaded = withContext(Dispatchers.Default) {
-                val all = list?.let { store.channels(it.id) }.orEmpty()
-                store.syncFavorites(all)
-                val grouped = LinkedHashMap<String, MutableList<Channel>>()
-                for (c in all) for (g in c.groups.ifEmpty { listOf(NO_GROUP) }) grouped.getOrPut(g) { ArrayList() }.add(c)
-                Triple(all, all.map { normalize(it.name) }, grouped)
+            if (list != null && channels.isEmpty()) {
+                empty.text = "Cargando canales…"
+                empty.visibility = View.VISIBLE
             }
-            channels = loaded.first
-            searchNames = loaded.second
-            byGroup = loaded.third
+            val loaded = app.load().await()
+            channels = loaded.channels
+            searchNames = loaded.searchNames
+            byGroup = loaded.byGroup
             showGroups()
             showChannels(0)
         }
@@ -183,7 +179,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun focusGroup() {
         val index = groupAdapter.selected
-        groupsView.scrollToPosition(index)
+        groupsView.scrollToPosition(if (index == 1) 0 else index) // que Favoritos quede a la vista
         groupsView.post { groupsView.findViewHolderForAdapterPosition(index)?.itemView?.requestFocus() }
     }
 
@@ -205,7 +201,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun resumeLast(last: Channel) {
         lifecycleScope.launch {
-            val all = withContext(Dispatchers.Default) { store.activeList()?.let { store.channels(it.id) }.orEmpty() }
+            val all = app.load().await().channels
             val index = all.indexOfFirst { it.key == last.key }
             app.queue = if (index >= 0) all else listOf(last)
             startActivity(PlayerActivity.intent(this@MainActivity, maxOf(index, 0)))
@@ -257,10 +253,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
 }
-
-private val ACCENTS = Regex("\\p{Mn}+")
-
-private fun normalize(text: String) = ACCENTS.replace(Normalizer.normalize(text, Normalizer.Form.NFD), "").lowercase()
 
 /** Las listas de iptv-org traen las categorías en inglés. */
 private val LABELS = mapOf(

@@ -19,6 +19,7 @@ class SplashActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_splash)
+        (application as App).load() // los canales se leen mientras corre la animación
         val bird = findViewById<View>(R.id.bird)
         bird.setOnClickListener { open() }
         bird.isFocusable = false
