@@ -11,8 +11,19 @@ android {
         applicationId "com.tuiti.tv"
         minSdk 21
         targetSdk 34
-        versionCode 1
+        versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger())
         versionName "1.0.0"
+    }
+    // Clave fija para que cada versión se instale sobre la anterior sin perder las listas.
+    // Es pública a propósito: no usarla para publicar en Play Store.
+    signingConfigs {
+        debug {
+            storeFile file('tuiti.p12')
+            storeType 'PKCS12'
+            storePassword 'android'
+            keyAlias 'tuiti'
+            keyPassword 'android'
+        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
