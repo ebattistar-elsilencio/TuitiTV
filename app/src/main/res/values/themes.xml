@@ -5,6 +5,9 @@
         <item name="android:textColorPrimary">@color/text</item>
         <item name="colorAccent">@color/accent</item>
     </style>
+    <style name="Theme.TuitiTV.Splash">
+        <item name="android:windowBackground">@color/logo_bg</item>
+    </style>
     <style name="TvButton">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">44dp</item>
