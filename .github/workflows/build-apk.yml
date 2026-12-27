@@ -24,7 +24,7 @@ jobs:
       - name: Verificar que esté firmado con la clave fija
         run: |
           "$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner" verify --print-certs TuitiTV.apk | tee firma.txt
-          grep -q SHa256withRSa firma.txt
+          grep -q e3be7407b532acb1910ed161606aaa2cd4ea8f81e4d4bb7b2f7759399a325bca firma.txt
       - uses: actions/upload-artifact@v4
         with:
           name: TuitiTV-APK
