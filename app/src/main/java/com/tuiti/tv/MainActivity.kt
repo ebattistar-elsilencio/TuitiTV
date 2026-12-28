@@ -2,7 +2,9 @@ package com.tuiti.tv
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.InputType
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
@@ -44,7 +46,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var groupsView: RecyclerView
     private lateinit var channelsView: RecyclerView
 
-    private val groupAdapter = GroupAdapter { selected ->
+    private val groupAdapter = GroupAdapter(onMenu = { showGroupMenu(it.id) }) { selected ->
         group = selected.id
         if (search.text.isNotEmpty()) search.setText("") else showChannels(150)
     }
@@ -52,8 +54,8 @@ class MainActivity : AppCompatActivity() {
         COLUMNS,
         isFavorite = { store.isFavorite(it) },
         onPlay = ::play,
-        onFavorite = ::toggleFavorite,
-        onLeftEdge = ::focusGroup,
+        onMenu = ::showChannelMenu,
+        onLeftEdge = { focusGroup() },
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -142,15 +144,28 @@ class MainActivity : AppCompatActivity() {
         val groups = ArrayList<Group>()
         groups += Group(FAVORITES, "★ Favoritos", store.favorites().size)
         groups += Group(ALL, "Todos", channels.size)
-        groups += byGroup.filterKeys { it != NO_GROUP }.map { (id, list) -> Group(id, label(id), list.size) }
-            .sortedBy { normalize(it.label) }
-        byGroup[NO_GROUP]?.let { groups += Group(NO_GROUP, "Sin categoría", it.size) }
+        groups += arrangedGroups()
 
         val hadFocus = groupsView.hasFocus()
         val index = groups.indexOfFirst { it.id == group }.takeIf { it >= 0 } ?: 1
         group = groups[index].id
         groupAdapter.submit(groups, index)
-        if (hadFocus || currentFocus == null || currentFocus === listsButton) focusGroup()
+        if (hadFocus || currentFocus == null || currentFocus === listsButton) focusGroup(index)
+    }
+
+    private fun edits() = store.activeList()?.let { store.groupEdits(it.id) } ?: GroupEdits()
+
+    /** Los grupos que se pueden ordenar: todos menos Favoritos y Todos. */
+    private fun arrangedGroups() = edits().arrange(
+        store.customGroups().map { Group(it.id, it.name, it.channels.size) },
+        byGroup.map { (id, list) -> Group(id, label(id), list.size) },
+    )
+
+    /** Después de un cambio en los grupos. Si el elegido ya no está, queda Todos. */
+    private fun groupsChanged() {
+        val before = group
+        showGroups()
+        if (group != before) showChannels(0)
     }
 
     private fun showChannels(delayMs: Long) {
@@ -164,7 +179,7 @@ class MainActivity : AppCompatActivity() {
                 query.isNotEmpty() -> withContext(Dispatchers.Default) { all.filterIndexed { i, _ -> query in names[i] } }
                 group == FAVORITES -> store.favorites()
                 group == ALL -> all
-                else -> byGroup[group].orEmpty()
+                else -> store.customGroups().find { it.id == group }?.channels ?: byGroup[group].orEmpty()
             }
             channelAdapter.submit(result)
             channelsView.scrollToPosition(0)
@@ -173,20 +188,22 @@ class MainActivity : AppCompatActivity() {
                 query.isNotEmpty() -> "Ningún canal coincide con la búsqueda"
                 group == FAVORITES -> "Todavía no tenés favoritos.\n" +
                     (if (app.isPhone) "Mantené apretado un canal para agregarlo." else "Mantené OK sobre un canal para agregarlo.")
+                group != ALL -> "Este grupo está vacío.\n" +
+                    (if (app.isPhone) "Mantené apretado un canal para sumarlo." else "Mantené OK sobre un canal para sumarlo.")
                 else -> "Agregá una lista para ver canales"
             }
         }
     }
 
-    private fun focusGroup() {
-        val index = groupAdapter.selected
+    /** [index] se fija al llamar: al reacomodarse la lista, el foco pasa un instante por otro grupo. */
+    private fun focusGroup(index: Int = groupAdapter.selected) {
         groupsView.scrollToPosition(if (index == 1) 0 else index) // que Favoritos quede a la vista
         groupsView.post { groupsView.findViewHolderForAdapterPosition(index)?.itemView?.requestFocus() }
     }
 
     private fun toggleFavorite(channel: Channel) {
         toast(if (store.toggleFavorite(channel)) "Agregado a favoritos" else "Quitado de favoritos")
-        groupAdapter.updateCount(0, store.favorites().size)
+        updateFavorites()
     }
 
     /** Al volver del reproductor pudieron cambiar los favoritos; el foco queda donde estaba. */
@@ -209,6 +226,128 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // ---- Menús de grupos ----
+
+    private fun showChannelMenu(channel: Channel) {
+        val options = ArrayList<Pair<String, () -> Unit>>()
+        options += (if (store.isFavorite(channel)) "★ Quitar de favoritos" else "★ Agregar a favoritos") to { toggleFavorite(channel) }
+        for (g in store.customGroups()) {
+            val inside = g.channels.any { it.key == channel.key }
+            options += (if (inside) "Quitar de ${g.name}" else "Agregar a ${g.name}") to { toggleInGroup(g, channel) }
+        }
+        options += "+ Agregar a un grupo nuevo…" to { createGroup(channel) }
+        menu(channel.name, options)
+    }
+
+    private fun toggleInGroup(target: CustomGroup, channel: Channel) {
+        toast(if (store.toggleInGroup(target.id, channel)) "Agregado a ${target.name}" else "Quitado de ${target.name}")
+        groupsChanged()
+    }
+
+    private fun createGroup(first: Channel? = null) = askName("Nombre del grupo", "") { name ->
+        if (name.isEmpty()) return@askName
+        val created = store.addCustomGroup(name)
+        if (first != null) toggleInGroup(created, first) else {
+            toast(if (app.isPhone) "Mantené apretado un canal para sumarlo a $name" else "Mantené OK sobre un canal para sumarlo a $name")
+            groupsChanged()
+        }
+    }
+
+    private fun showGroupMenu(id: String, selected: Int = 0) {
+        val list = store.activeList()
+        val groups = arrangedGroups()
+        val position = groups.indexOfFirst { it.id == id }
+        if (list == null || position < 0) return showGroupsMenu()
+        val custom = store.customGroups().find { it.id == id }
+        val name = groups[position].label
+
+        fun edit(change: GroupEdits) {
+            store.setGroupEdits(list.id, change)
+            groupsChanged()
+        }
+        // El menú queda abierto en la misma opción, para mover varios lugares seguidos.
+        fun move(to: Int, option: Int) {
+            edit(edits().move(groups.map { it.id }, id, to))
+            showGroupMenu(id, option)
+        }
+        menu("$name (${position + 1} de ${groups.size})", listOf(
+            "▲ Subir" to { move(position - 1, 0) },
+            "▼ Bajar" to { move(position + 1, 1) },
+            "Poner primero" to { move(0, 2) },
+            "Cambiar el nombre…" to {
+                askName("Nombre del grupo", name) { new ->
+                    if (custom == null) edit(edits().rename(id, new)) // vacío: vuelve al original
+                    else if (new.isNotEmpty()) {
+                        store.renameCustomGroup(id, new)
+                        groupsChanged()
+                    }
+                }
+            },
+            if (custom == null) "Ocultar" to {
+                edit(edits().hide(id))
+                toast("$name quedó oculto. Lo podés volver a mostrar desde el menú de la lista")
+            } else "Borrar el grupo" to { confirmRemove(custom) },
+        ), selected)
+    }
+
+    private fun confirmRemove(custom: CustomGroup) {
+        AlertDialog.Builder(this)
+            .setMessage("¿Borrar el grupo “${custom.name}”? Los canales siguen en la lista.")
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Borrar") { _, _ ->
+                store.removeCustomGroup(custom.id)
+                groupsChanged()
+            }
+            .show()
+    }
+
+    private fun showGroupsMenu() {
+        val list = store.activeList()
+        val current = edits()
+        val options = ArrayList<Pair<String, () -> Unit>>()
+        options += "+ Crear un grupo…" to { createGroup() }
+        val hidden = current.hidden.filter { it in byGroup }
+        if (list != null && hidden.isNotEmpty()) options += "Mostrar un grupo oculto…" to {
+            menu("¿Qué grupo querés mostrar?", hidden.map { id ->
+                (current.names[id] ?: label(id)) to {
+                    store.setGroupEdits(list.id, edits().show(id))
+                    groupsChanged()
+                }
+            })
+        }
+        if (list != null && current != GroupEdits()) options += "Volver a los grupos originales" to {
+            AlertDialog.Builder(this)
+                .setMessage("Se deshacen el orden, los nombres y los grupos ocultos de “${list.name}”. Los grupos que creaste se conservan.")
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Volver") { _, _ ->
+                    store.setGroupEdits(list.id, GroupEdits())
+                    groupsChanged()
+                }
+                .show()
+            Unit
+        }
+        menu("Grupos", options)
+    }
+
+    private fun askName(title: String, initial: String, onName: (String) -> Unit) {
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+            setText(initial)
+            setSelection(text.length)
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(title)
+            .setView(input)
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Guardar") { _, _ -> onName(input.text.toString().trim().take(40)) }
+            .show()
+        input.setOnEditorActionListener { _, action, _ ->
+            if (action == EditorInfo.IME_ACTION_DONE) dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            action == EditorInfo.IME_ACTION_DONE
+        }
+    }
+
     // ---- Menú de listas ----
 
     private fun showListsMenu() {
@@ -222,6 +361,7 @@ class MainActivity : AppCompatActivity() {
         options += "+ Agregar lista" to ::openAdd
         if (active != null) {
             options += "Actualizar ${active.name} ahora" to { refresh(active, silent = false) }
+            options += "Grupos: crear o mostrar ocultos…" to ::showGroupsMenu
             options += "Borrar una lista…" to ::showRemoveMenu
             options += "Arrancar en el último canal: ${if (store.startOnLast) "sí" else "no"}" to {
                 store.startOnLast = !store.startOnLast
@@ -245,11 +385,12 @@ class MainActivity : AppCompatActivity() {
         }
     })
 
-    private fun menu(title: String, options: List<Pair<String, () -> Unit>>) {
-        AlertDialog.Builder(this)
+    private fun menu(title: String, options: List<Pair<String, () -> Unit>>, selected: Int = 0) {
+        val dialog = AlertDialog.Builder(this)
             .setTitle(title)
             .setItems(options.map { it.first }.toTypedArray()) { _, i -> options[i].second() }
             .show()
+        if (selected > 0) dialog.listView.setSelection(selected)
     }
 
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
@@ -267,4 +408,4 @@ private val LABELS = mapOf(
     "weather" to "Clima", "woman" to "Mujer",
 )
 
-private fun label(group: String) = LABELS[group.lowercase()] ?: group
+private fun label(group: String) = if (group == NO_GROUP) "Sin categoría" else LABELS[group.lowercase()] ?: group

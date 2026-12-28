@@ -67,6 +67,34 @@ class StoreTest {
         assertEquals("http://nuevo", store.favorites().single().url)
     }
 
+    @Test fun `los grupos sobreviven al reinicio y toman la url nueva`() {
+        val store = store()
+        val list = store.add("Mia", "https://x/ar.m3u")
+        val channel = store.channels(list.id).single()
+        val group = store.addCustomGroup("Para los chicos")
+        assertTrue(store.toggleInGroup(group.id, channel))
+        val edits = GroupEdits(listOf(group.id, NO_GROUP, "News"), setOf("Kids"), mapOf("News" to "Actualidad ñ"))
+        store.setGroupEdits(list.id, edits)
+
+        val again = store()
+        assertEquals(edits, again.groupEdits(list.id))
+        assertEquals(listOf(group.copy(channels = listOf(channel))), again.customGroups())
+
+        remote = m3u("http://nuevo")
+        again.refresh(list.id)
+        again.syncFavorites(again.channels(list.id))
+        assertEquals("http://nuevo", store().customGroups().single().channels.single().url)
+        assertEquals(edits, store().groupEdits(list.id))
+
+        assertFalse(again.toggleInGroup(group.id, channel))
+        again.renameCustomGroup(group.id, "Chicos")
+        assertEquals(listOf(CustomGroup(group.id, "Chicos", emptyList())), store().customGroups())
+        again.remove(list.id)
+        assertEquals(GroupEdits(), store().groupEdits(list.id))
+        again.removeCustomGroup(group.id)
+        assertTrue(store().customGroups().isEmpty())
+    }
+
     @Test fun `un estado danado no impide abrir`() {
         dir.mkdirs()
         File(dir, "estado.json").writeText("{roto")

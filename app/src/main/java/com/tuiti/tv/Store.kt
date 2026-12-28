@@ -17,6 +17,8 @@ class Store(private val dir: File, private val download: (String) -> String = Do
     private val playlists = ArrayList<Playlist>()
     private val favorites = LinkedHashMap<String, Channel>()
     private val positions = LinkedHashMap<String, Long>()
+    private val customGroups = ArrayList<CustomGroup>()
+    private val groupEdits = HashMap<String, GroupEdits>() // por lista
     private var active = ""
 
     /** Aumenta cuando cambian las listas; las pantallas lo usan para saber si deben recargar. */
@@ -51,6 +53,7 @@ class Store(private val dir: File, private val download: (String) -> String = Do
     @Synchronized fun remove(id: String) {
         if (!playlists.removeAll { it.id == id }) return
         file(id).delete()
+        groupEdits.remove(id)
         changed()
     }
 
@@ -102,6 +105,47 @@ class Store(private val dir: File, private val download: (String) -> String = Do
         return added
     }
 
+    // ---- Grupos ----
+
+    @Synchronized fun groupEdits(listId: String): GroupEdits = groupEdits[listId] ?: GroupEdits()
+
+    @Synchronized fun setGroupEdits(listId: String, edits: GroupEdits) {
+        if (playlists.none { it.id == listId }) return
+        if (edits == GroupEdits()) groupEdits.remove(listId) else groupEdits[listId] = edits
+        save()
+    }
+
+    @Synchronized fun customGroups(): List<CustomGroup> = customGroups.toList()
+
+    @Synchronized fun addCustomGroup(name: String): CustomGroup {
+        val group = CustomGroup(CUSTOM_PREFIX + UUID.randomUUID(), name, emptyList())
+        customGroups.add(group)
+        save()
+        return group
+    }
+
+    @Synchronized fun renameCustomGroup(id: String, name: String) = editCustomGroup(id) { it.copy(name = name) }
+
+    @Synchronized fun removeCustomGroup(id: String) {
+        if (customGroups.removeAll { it.id == id }) save()
+    }
+
+    /** Agrega o quita el canal. Devuelve true si quedó en el grupo. */
+    @Synchronized fun toggleInGroup(id: String, channel: Channel): Boolean {
+        val group = customGroups.find { it.id == id } ?: return false
+        val rest = group.channels.filter { it.key != channel.key }
+        val added = rest.size == group.channels.size
+        editCustomGroup(id) { it.copy(channels = if (added) rest + channel else rest) }
+        return added
+    }
+
+    private fun editCustomGroup(id: String, edit: (CustomGroup) -> CustomGroup) {
+        val index = customGroups.indexOfFirst { it.id == id }
+        if (index < 0) return
+        customGroups[index] = edit(customGroups[index])
+        save()
+    }
+
     @Synchronized fun setLast(channel: Channel) {
         lastChannel = channel
         save()
@@ -117,18 +161,21 @@ class Store(private val dir: File, private val download: (String) -> String = Do
         if (old != ms) save()
     }
 
-    /** Si la lista trajo una dirección nueva para un favorito, la adopta. */
+    /** Si la lista trajo una dirección nueva para un favorito o un canal de un grupo propio, la adopta. */
     @Synchronized fun syncFavorites(channels: List<Channel>) {
-        if (favorites.isEmpty()) return
+        val saved = favorites.keys + customGroups.flatMap { g -> g.channels.map { it.key } }
+        if (saved.isEmpty()) return
         val byKey = HashMap<String, MutableList<Channel>>()
-        for (c in channels) if (favorites.containsKey(c.key)) byKey.getOrPut(c.key) { ArrayList() }.add(c)
+        for (c in channels) c.key.let { if (it in saved) byKey.getOrPut(it) { ArrayList() }.add(c) }
         var dirty = false
-        for ((key, found) in byKey) {
-            if (favorites[key] !in found) {
-                favorites[key] = found.first()
-                dirty = true
-            }
+        fun current(old: Channel): Channel {
+            val found = byKey[old.key]
+            if (found == null || old in found) return old
+            dirty = true
+            return found.first()
         }
+        for (entry in favorites) entry.setValue(current(entry.value))
+        for (i in customGroups.indices) customGroups[i] = customGroups[i].let { g -> g.copy(channels = g.channels.map { current(it) }) }
         if (dirty) save()
     }
 
@@ -169,6 +216,13 @@ class Store(private val dir: File, private val download: (String) -> String = Do
             }))
             .put("favoritos", JSONArray(favorites.values.map(::toJson)))
             .put("posiciones", JSONObject(positions as Map<*, *>))
+            .put("gruposPropios", JSONArray(customGroups.map {
+                JSONObject().put("id", it.id).put("name", it.name).put("canales", JSONArray(it.channels.map(::toJson)))
+            }))
+            .put("grupos", JSONObject().also { all ->
+                for ((id, e) in groupEdits) all.put(id, JSONObject().put("orden", JSONArray(e.order))
+                    .put("ocultos", JSONArray(e.hidden)).put("nombres", JSONObject(e.names as Map<*, *>)))
+            })
         lastChannel?.let { json.put("ultimo", toJson(it)) }
         write(stateFile, json.toString())
     }
@@ -181,27 +235,42 @@ class Store(private val dir: File, private val download: (String) -> String = Do
         val favs = json.getJSONArray("favoritos")
         for (i in 0 until favs.length()) fromJson(favs.getJSONObject(i)).let { favorites[it.key] = it }
         json.optJSONObject("posiciones")?.let { o -> for (key in o.keys()) positions[key] = o.getLong(key) }
+        json.optJSONArray("gruposPropios")?.let { all ->
+            for (i in 0 until all.length()) all.getJSONObject(i).let { g ->
+                val saved = g.getJSONArray("canales")
+                customGroups.add(CustomGroup(g.getString("id"), g.getString("name"), List(saved.length()) { fromJson(saved.getJSONObject(it)) }))
+            }
+        }
+        json.optJSONObject("grupos")?.let { all ->
+            for (id in all.keys()) all.getJSONObject(id).let { e ->
+                val names = e.getJSONObject("nombres")
+                groupEdits[id] = GroupEdits(strings(e.getJSONArray("orden")), strings(e.getJSONArray("ocultos")).toSet(),
+                    names.keys().asSequence().associateWith { names.getString(it) })
+            }
+        }
         active = json.optString("activa")
         lastChannel = json.optJSONObject("ultimo")?.let(::fromJson)
         // Al final: su setter guarda el estado completo.
         startOnLast = json.optBoolean("arrancarEnUltimo")
     }
 
+    private fun strings(a: JSONArray) = List(a.length()) { a.getString(it) }
+
     private fun toJson(c: Channel) = JSONObject()
         .put("name", c.name).put("url", c.url).put("logo", c.logo).put("groups", JSONArray(c.groups))
         .put("tvgId", c.tvgId).put("userAgent", c.userAgent).put("referrer", c.referrer)
 
     private fun fromJson(o: JSONObject): Channel {
-        val groups = o.optJSONArray("groups") ?: JSONArray()
         return Channel(
             o.getString("name"), o.getString("url"), o.optString("logo"),
-            List(groups.length()) { groups.getString(it) },
+            o.optJSONArray("groups")?.let(::strings).orEmpty(),
             o.optString("tvgId"), o.optString("userAgent"), o.optString("referrer"),
         )
     }
 
     private companion object {
         const val MAX_POSITIONS = 200
+        const val CUSTOM_PREFIX = "\u0000propio:"
         val REPEATED_SCHEME = Regex("^(https?://)+(?=https?://)", RegexOption.IGNORE_CASE)
     }
 }

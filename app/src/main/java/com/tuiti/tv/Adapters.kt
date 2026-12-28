@@ -12,7 +12,10 @@ import coil.load
 
 data class Group(val id: String, val label: String, val count: Int)
 
-class GroupAdapter(private val onSelect: (Group) -> Unit) : RecyclerView.Adapter<GroupAdapter.Holder>() {
+class GroupAdapter(
+    private val onMenu: (Group) -> Unit,
+    private val onSelect: (Group) -> Unit,
+) : RecyclerView.Adapter<GroupAdapter.Holder>() {
     var items: List<Group> = emptyList()
         private set
     var selected = 0
@@ -54,6 +57,10 @@ class GroupAdapter(private val onSelect: (Group) -> Unit) : RecyclerView.Adapter
         val holder = Holder(LayoutInflater.from(parent.context).inflate(R.layout.item_group, parent, false))
         holder.itemView.setOnFocusChangeListener { _, focused -> if (focused) select(holder.bindingAdapterPosition) }
         holder.itemView.setOnClickListener { select(holder.bindingAdapterPosition) }
+        holder.itemView.setOnLongClickListener {
+            items.getOrNull(holder.bindingAdapterPosition)?.let(onMenu)
+            true
+        }
         return holder
     }
 
@@ -71,7 +78,7 @@ class ChannelAdapter(
     private val columns: Int,
     private val isFavorite: (Channel) -> Boolean,
     private val onPlay: (Int) -> Unit,
-    private val onFavorite: (Channel) -> Unit,
+    private val onMenu: (Channel) -> Unit,
     private val onLeftEdge: () -> Unit,
 ) : RecyclerView.Adapter<ChannelAdapter.Holder>() {
     var items: List<Channel> = emptyList()
@@ -95,11 +102,7 @@ class ChannelAdapter(
             holder.bindingAdapterPosition.takeIf { it >= 0 }?.let(onPlay)
         }
         holder.itemView.setOnLongClickListener {
-            val position = holder.bindingAdapterPosition
-            if (position >= 0) {
-                onFavorite(items[position])
-                notifyItemChanged(position, Unit)
-            }
+            items.getOrNull(holder.bindingAdapterPosition)?.let(onMenu)
             true
         }
         holder.itemView.setOnKeyListener { _, key, event ->
