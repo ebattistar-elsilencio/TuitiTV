@@ -8,6 +8,7 @@ escaneando un QR con el celular, y quedan guardadas en la TV.
 - **Actualización:** al abrir la app, si la lista activa tiene más de un día. Si falla, sigue la última copia.
 - **Favoritos:** mantener OK sobre un canal, o mientras se lo mira.
 - **Reproductor:** ▲▼ o CH+/CH- cambian de canal. Si uno no responde, salta al siguiente.
+- **Pausa y retroceso:** OK pausa y ◀ ▶ saltan 10 segundos. En vivo se retrocede al menos el último minuto visto, y más si el servidor lo permite; la pausa aguanta unos minutos, según la calidad del canal. Los videos grabados siguen donde se dejaron.
 
 ## Compilar
 Con JDK 17, Android SDK 34 y Gradle 8.2: `gradle testDebugUnitTest assembleDebug`.

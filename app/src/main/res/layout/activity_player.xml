@@ -45,7 +45,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="▲▼ cambiar canal   ·   mantené OK para favorito   ·   Atrás para volver"
+            android:text="OK pausa   ·   ◀ ▶ 10 segundos   ·   ▲▼ cambiar canal   ·   mantené OK para favorito"
             android:textColor="@color/text_dim"
             android:textSize="14sp" />
     </LinearLayout>

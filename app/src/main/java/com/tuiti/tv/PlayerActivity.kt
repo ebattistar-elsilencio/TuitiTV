@@ -10,6 +10,7 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.TextView
+import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
@@ -21,9 +22,11 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
@@ -41,6 +44,7 @@ class PlayerActivity : AppCompatActivity() {
     private var triedAsHls = false
     private var wasPlaying = false  // este canal llegó a verse
     private var longPressed = false
+    private val timeShift = TimeShift(KEPT_MS)
 
     private lateinit var info: View
     private lateinit var title: TextView
@@ -67,7 +71,10 @@ class PlayerActivity : AppCompatActivity() {
         info = findViewById(R.id.info)
         title = findViewById(R.id.title)
         status = findViewById(R.id.status)
-        findViewById<View>(R.id.playerView).setOnClickListener { showInfo() }
+        findViewById<View>(R.id.playerView).apply {
+            setOnClickListener { showInfo() }
+            isFocusable = false // con foco se queda con el OK del control y no llega a onKeyDown
+        }
     }
 
     override fun onStart() {
@@ -109,7 +116,16 @@ class PlayerActivity : AppCompatActivity() {
             .setUserAgent(channel.userAgent.ifEmpty { DEFAULT_AGENT })
         if (channel.referrer.isNotEmpty()) http.setDefaultRequestProperties(mapOf("Referer" to channel.referrer))
 
+        // En pausa se sigue descargando hasta llenar la memoria: así el vivo se retoma donde quedó.
+        val buffer = DefaultLoadControl.Builder()
+            .setBufferDurationsMs(15_000, MAX_AHEAD_MS, 2_500, 5_000)
+            .setTargetBufferBytes(minOf(Runtime.getRuntime().maxMemory() / 3, MAX_BUFFER_BYTES).toInt())
+            .setPrioritizeTimeOverSizeThresholds(true)
+            .setBackBuffer(KEPT_MS.toInt(), true)
+            .build()
+
         val exo = ExoPlayer.Builder(this)
+            .setLoadControl(buffer)
             .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(this, http)))
             .setAudioAttributes(
                 AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(),
@@ -130,29 +146,45 @@ class PlayerActivity : AppCompatActivity() {
 
             override fun onPlayerError(error: PlaybackException) = handleError(error)
         })
-        exo.setMediaItem(MediaItem.Builder().setUri(Uri.parse(channel.url)).setMimeType(mimeType).build())
+        val item = MediaItem.Builder().setUri(Uri.parse(channel.url)).setMimeType(mimeType)
+            // Que no acelere para alcanzar el vivo después de una pausa.
+            .setLiveConfiguration(MediaItem.LiveConfiguration.Builder().setMinPlaybackSpeed(1f).setMaxPlaybackSpeed(1f).build())
+            .build()
+        exo.setMediaItem(item, app.store.position(channel) ?: C.TIME_UNSET)
         exo.playWhenReady = true
         exo.prepare()
     }
 
     private fun releasePlayer() {
         handler.removeCallbacks(onTimeout)
+        savePosition()
         player?.release()
         player = null
     }
 
+    /** Los videos grabados siguen donde se dejaron; los canales en vivo vuelven al vivo. */
+    private fun savePosition() {
+        val p = player ?: return
+        if (!wasPlaying || p.isCurrentMediaItemLive || !p.isCurrentMediaItemSeekable || p.duration == C.TIME_UNSET) return
+        val worthKeeping = p.currentPosition > 15_000 && p.duration - p.currentPosition > 15_000
+        app.store.setPosition(queue[index], if (worthKeeping) p.currentPosition else null)
+    }
+
     private fun channelWorks() {
-        if (!wasPlaying) app.store.setLast(queue[index])
+        if (!wasPlaying) {
+            app.store.setLast(queue[index])
+            timeShift.reset(absolutePosition())
+        }
         wasPlaying = true
         failures = 0
-        status.text = ""
+        showStatus()
     }
 
     private fun handleError(error: PlaybackException) {
         handler.removeCallbacks(onTimeout)
         when {
             error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW -> player?.run {
-                seekToDefaultPosition()
+                goLive()
                 prepare()
             }
             // Muchas direcciones no terminan en .m3u8 aunque sean HLS: se prueba una vez así.
@@ -166,6 +198,7 @@ class PlayerActivity : AppCompatActivity() {
 
     private fun channelFailed() {
         if (wasPlaying) { // se cortó un canal que andaba: reconectar antes de abandonarlo
+            savePosition()
             wasPlaying = false
             status.text = "Se cortó la señal, reconectando…"
             showInfo()
@@ -187,9 +220,71 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     private fun move(step: Int) {
+        savePosition() // antes de cambiar index
         direction = step
         index = (index + step).mod(queue.size)
         playCurrent()
+    }
+
+    // ---- Pausa y retroceso ----
+
+    private fun window(): Timeline.Window? = player?.run {
+        if (currentTimeline.isEmpty) null else currentTimeline.getWindow(currentMediaItemIndex, Timeline.Window())
+    }
+
+    private fun absolutePosition(): Long = (player?.currentPosition ?: 0) + (window()?.positionInFirstPeriodMs ?: 0)
+
+    private fun goLive() {
+        player?.seekToDefaultPosition()
+        timeShift.reset(absolutePosition())
+    }
+
+    private fun setPaused(paused: Boolean) {
+        val p = player ?: return
+        if (!wasPlaying) return
+        p.playWhenReady = !paused
+        showStatus()
+        showInfo(keep = paused)
+    }
+
+    private fun seekBy(step: Long) {
+        val p = player ?: return
+        val window = window()
+        if (!wasPlaying || window == null) return
+        if (!window.isSeekable) {
+            status.text = "Este canal no permite retroceder ni adelantar"
+            showInfo(keep = !p.playWhenReady)
+            return
+        }
+        if (window.isLive) {
+            val start = window.positionInFirstPeriodMs
+            val target = timeShift.target(absolutePosition(), step, start, start + window.defaultPositionMs)
+            if (target == null) goLive() else p.seekTo(target - start)
+        } else {
+            val end = if (p.duration == C.TIME_UNSET) Long.MAX_VALUE else maxOf(p.duration - 1_000, 0)
+            p.seekTo((p.currentPosition + step).coerceIn(0, end))
+        }
+        showStatus()
+        showInfo(keep = !p.playWhenReady)
+    }
+
+    private fun showStatus() {
+        val p = player ?: return
+        val window = window() ?: return
+        val place = when {
+            window.isLive -> {
+                val behind = window.defaultPositionMs - p.currentPosition
+                if (behind < 5_000) "En vivo" else "${clock(behind)} detrás del vivo"
+            }
+            p.duration != C.TIME_UNSET -> "${clock(p.currentPosition)} / ${clock(p.duration)}"
+            else -> ""
+        }
+        status.text = listOf(if (p.playWhenReady) "" else "❚❚ En pausa", place).filter { it.isNotEmpty() }.joinToString("   ·   ")
+    }
+
+    private fun clock(ms: Long): String {
+        val s = ms / 1000
+        return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(s / 60, s % 60)
     }
 
     // ---- Control remoto ----
@@ -202,12 +297,21 @@ class PlayerActivity : AppCompatActivity() {
                 if (event.repeatCount == 0) longPressed = false
                 event.startTracking()
             }
-            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> player?.run { playWhenReady = !playWhenReady }
-            KeyEvent.KEYCODE_MEDIA_PLAY -> player?.play()
-            KeyEvent.KEYCODE_MEDIA_PAUSE -> player?.pause()
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_REWIND -> seekKey(-SEEK_MS, event)
+            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> seekKey(SEEK_MS, event)
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> if (event.repeatCount == 0) togglePause()
+            KeyEvent.KEYCODE_MEDIA_PLAY -> setPaused(false)
+            KeyEvent.KEYCODE_MEDIA_PAUSE -> setPaused(true)
             else -> return super.onKeyDown(keyCode, event)
         }
         return true
+    }
+
+    private fun togglePause() = setPaused(player?.playWhenReady == true)
+
+    /** Con la flecha apretada salta varias veces por segundo, sin saturar al reproductor. */
+    private fun seekKey(step: Long, event: KeyEvent) {
+        if (event.repeatCount % 5 == 0) seekBy(step)
     }
 
     private fun zap(step: Int, event: KeyEvent) {
@@ -219,14 +323,15 @@ class PlayerActivity : AppCompatActivity() {
     override fun onKeyLongPress(keyCode: Int, event: KeyEvent): Boolean {
         if (keyCode != KeyEvent.KEYCODE_DPAD_CENTER && keyCode != KeyEvent.KEYCODE_ENTER) return super.onKeyLongPress(keyCode, event)
         longPressed = true
-        app.store.toggleFavorite(queue[index])
-        showInfo()
+        val added = app.store.toggleFavorite(queue[index])
+        Toast.makeText(this, if (added) "Agregado a favoritos" else "Quitado de favoritos", Toast.LENGTH_SHORT).show()
+        showInfo(keep = player?.playWhenReady == false)
         return true
     }
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
         if (keyCode != KeyEvent.KEYCODE_DPAD_CENTER && keyCode != KeyEvent.KEYCODE_ENTER) return super.onKeyUp(keyCode, event)
-        if (!longPressed) if (player == null) playCurrent() else showInfo()
+        if (!longPressed) if (player == null) playCurrent() else togglePause()
         return true
     }
 
@@ -242,6 +347,10 @@ class PlayerActivity : AppCompatActivity() {
         private const val INDEX = "index"
         private const val TIMEOUT_MS = 20_000L
         private const val MAX_FAILURES = 8
+        private const val SEEK_MS = 10_000L
+        private const val KEPT_MS = 60_000L                      // lo ya visto que queda en memoria
+        private const val MAX_AHEAD_MS = 10 * 60_000             // lo que se junta en pausa…
+        private const val MAX_BUFFER_BYTES = 128L * 1024 * 1024  // …si no se llena esto antes
         private const val DEFAULT_AGENT = "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 
         fun intent(context: Context, index: Int): Intent =

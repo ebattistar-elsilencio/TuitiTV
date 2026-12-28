@@ -27,6 +27,7 @@ class StoreTest {
         store.toggleFavorite(channel)
         store.setLast(channel)
         store.startOnLast = true
+        store.setPosition(channel, 90_000)
 
         val again = store()
         assertEquals(list, again.activeList())
@@ -34,6 +35,9 @@ class StoreTest {
         assertTrue(again.isFavorite(channel))
         assertEquals(channel, again.lastChannel)
         assertTrue(again.startOnLast)
+        assertEquals(90_000L, again.position(channel))
+        again.setPosition(channel, null)
+        assertEquals(null, store().position(channel))
     }
 
     @Test fun `si falla la actualizacion queda la ultima copia`() {

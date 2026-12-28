@@ -16,6 +16,7 @@ class Store(private val dir: File, private val download: (String) -> String = Do
     private val stateFile = File(dir, "estado.json")
     private val playlists = ArrayList<Playlist>()
     private val favorites = LinkedHashMap<String, Channel>()
+    private val positions = LinkedHashMap<String, Long>()
     private var active = ""
 
     /** Aumenta cuando cambian las listas; las pantallas lo usan para saber si deben recargar. */
@@ -105,6 +106,16 @@ class Store(private val dir: File, private val download: (String) -> String = Do
         save()
     }
 
+    /** Dónde se dejó un video grabado, en ms. */
+    @Synchronized fun position(channel: Channel): Long? = positions[channel.key]
+
+    @Synchronized fun setPosition(channel: Channel, ms: Long?) {
+        val old = positions.remove(channel.key)
+        if (ms != null) positions[channel.key] = ms
+        if (positions.size > MAX_POSITIONS) positions.remove(positions.keys.first())
+        if (old != ms) save()
+    }
+
     /** Si la lista trajo una dirección nueva para un favorito, la adopta. */
     @Synchronized fun syncFavorites(channels: List<Channel>) {
         if (favorites.isEmpty()) return
@@ -156,6 +167,7 @@ class Store(private val dir: File, private val download: (String) -> String = Do
                     .put("updatedAt", it.updatedAt).put("count", it.count)
             }))
             .put("favoritos", JSONArray(favorites.values.map(::toJson)))
+            .put("posiciones", JSONObject(positions as Map<*, *>))
         lastChannel?.let { json.put("ultimo", toJson(it)) }
         write(stateFile, json.toString())
     }
@@ -167,6 +179,7 @@ class Store(private val dir: File, private val download: (String) -> String = Do
         }
         val favs = json.getJSONArray("favoritos")
         for (i in 0 until favs.length()) fromJson(favs.getJSONObject(i)).let { favorites[it.key] = it }
+        json.optJSONObject("posiciones")?.let { o -> for (key in o.keys()) positions[key] = o.getLong(key) }
         active = json.optString("activa")
         lastChannel = json.optJSONObject("ultimo")?.let(::fromJson)
         // Al final: su setter guarda el estado completo.
@@ -185,4 +198,6 @@ class Store(private val dir: File, private val download: (String) -> String = Do
             o.optString("tvgId"), o.optString("userAgent"), o.optString("referrer"),
         )
     }
+
+    private companion object { const val MAX_POSITIONS = 200 }
 }
