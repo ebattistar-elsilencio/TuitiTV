@@ -1,6 +1,7 @@
 package com.tuiti.tv
 
 import android.app.Application
+import android.content.pm.PackageManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -16,6 +17,12 @@ class Loaded(val channels: List<Channel>, val searchNames: List<String>, val byG
 
 class App : Application() {
     val store by lazy { Store(File(filesDir, "listas")) }
+
+    /** Celular o tablet: se usa con el dedo y no hay control remoto. */
+    val isPhone by lazy {
+        packageManager.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN) &&
+            !packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+    }
 
     /** Canales que recorre el reproductor con ▲▼ (son demasiados para pasarlos en un Intent). */
     var queue: List<Channel> = emptyList()

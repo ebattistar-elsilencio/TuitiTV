@@ -2,6 +2,7 @@ package com.tuiti.tv
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -9,10 +10,12 @@ import android.os.Looper
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
+import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -44,6 +47,7 @@ class PlayerActivity : AppCompatActivity() {
     private var triedAsHls = false
     private var wasPlaying = false  // este canal llegó a verse
     private var longPressed = false
+    private var touch = false       // se está usando con el dedo
     private val timeShift = TimeShift(KEPT_MS)
 
     private lateinit var info: View
@@ -79,9 +83,16 @@ class PlayerActivity : AppCompatActivity() {
         title = findViewById(R.id.title)
         status = findViewById(R.id.status)
         findViewById<View>(R.id.playerView).apply {
-            setOnClickListener { showInfo() }
+            setOnClickListener { onTap() }
             isFocusable = false // con foco se queda con el OK del control y no llega a onKeyDown
         }
+        touch = app.isPhone
+        onTouch(R.id.previous) { changeChannel(-1) }
+        onTouch(R.id.rewind) { seekBy(-SEEK_MS) }
+        onTouch(R.id.playPause) { playOrPause() }
+        onTouch(R.id.forward) { seekBy(SEEK_MS) }
+        onTouch(R.id.next) { changeChannel(1) }
+        onTouch(R.id.favorite) { toggleFavorite() }
     }
 
     override fun onStart() {
@@ -160,6 +171,7 @@ class PlayerActivity : AppCompatActivity() {
         exo.setMediaItem(item, app.store.position(channel) ?: C.TIME_UNSET)
         exo.playWhenReady = true
         exo.prepare()
+        updateTouchControls()
     }
 
     private fun releasePlayer() {
@@ -216,7 +228,7 @@ class PlayerActivity : AppCompatActivity() {
         failures++
         if (failures >= MAX_FAILURES || queue.size == 1) {
             failures = 0
-            status.text = if (queue.size == 1) "El canal no responde. Apretá OK para reintentar"
+            status.text = if (queue.size == 1) "El canal no responde. " + (if (touch) "Tocá ▶ para reintentar" else "Apretá OK para reintentar")
             else "Varios canales seguidos no responden. Revisá la conexión o elegí otro"
             showInfo(keep = true)
         } else {
@@ -293,9 +305,45 @@ class PlayerActivity : AppCompatActivity() {
         return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(s / 60, s % 60)
     }
 
+    private fun playOrPause() {
+        if (player == null) playCurrent() else setPaused(player?.playWhenReady == true)
+    }
+
+    private fun changeChannel(step: Int) {
+        failures = 0
+        move(step)
+    }
+
+    private fun toggleFavorite() {
+        val added = app.store.toggleFavorite(queue[index])
+        Toast.makeText(this, if (added) "Agregado a favoritos" else "Quitado de favoritos", Toast.LENGTH_SHORT).show()
+        showInfo(keep = player?.playWhenReady == false)
+    }
+
+    // ---- Pantalla táctil ----
+
+    private fun onTouch(id: Int, action: () -> Unit) = findViewById<View>(id).setOnClickListener { action() }
+
+    /** Un toque en el video muestra los controles y otro los oculta. */
+    private fun onTap() {
+        val shown = touch && info.visibility == View.VISIBLE
+        touch = true
+        if (shown) info.visibility = View.GONE else showInfo(keep = player?.playWhenReady == false)
+    }
+
+    private fun updateTouchControls() {
+        findViewById<View>(R.id.touchControls).visibility = if (touch) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.remoteHint).visibility = if (touch) View.GONE else View.VISIBLE
+        val playing = player?.playWhenReady == true
+        findViewById<ImageButton>(R.id.playPause).setImageResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play)
+        val star = if (app.store.isFavorite(queue[index])) R.color.accent else R.color.text_dim
+        findViewById<ImageButton>(R.id.favorite).imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this, star))
+    }
+
     // ---- Control remoto ----
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (keyCode in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_CENTER) touch = false
         when (keyCode) {
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_UP, KeyEvent.KEYCODE_MEDIA_NEXT -> zap(1, event)
             KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN, KeyEvent.KEYCODE_MEDIA_PREVIOUS -> zap(-1, event)
@@ -305,7 +353,7 @@ class PlayerActivity : AppCompatActivity() {
             }
             KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_REWIND -> seekKey(-SEEK_MS, event)
             KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> seekKey(SEEK_MS, event)
-            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> if (event.repeatCount == 0) togglePause()
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> if (event.repeatCount == 0) playOrPause()
             KeyEvent.KEYCODE_MEDIA_PLAY -> setPaused(false)
             KeyEvent.KEYCODE_MEDIA_PAUSE -> setPaused(true)
             else -> return super.onKeyDown(keyCode, event)
@@ -313,37 +361,32 @@ class PlayerActivity : AppCompatActivity() {
         return true
     }
 
-    private fun togglePause() = setPaused(player?.playWhenReady == true)
-
     /** Con la flecha apretada salta varias veces por segundo, sin saturar al reproductor. */
     private fun seekKey(step: Long, event: KeyEvent) {
         if (event.repeatCount % 5 == 0) seekBy(step)
     }
 
     private fun zap(step: Int, event: KeyEvent) {
-        if (event.repeatCount > 0) return
-        failures = 0
-        move(step)
+        if (event.repeatCount == 0) changeChannel(step)
     }
 
     override fun onKeyLongPress(keyCode: Int, event: KeyEvent): Boolean {
         if (keyCode != KeyEvent.KEYCODE_DPAD_CENTER && keyCode != KeyEvent.KEYCODE_ENTER) return super.onKeyLongPress(keyCode, event)
         longPressed = true
-        val added = app.store.toggleFavorite(queue[index])
-        Toast.makeText(this, if (added) "Agregado a favoritos" else "Quitado de favoritos", Toast.LENGTH_SHORT).show()
-        showInfo(keep = player?.playWhenReady == false)
+        toggleFavorite()
         return true
     }
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
         if (keyCode != KeyEvent.KEYCODE_DPAD_CENTER && keyCode != KeyEvent.KEYCODE_ENTER) return super.onKeyUp(keyCode, event)
-        if (!longPressed) if (player == null) playCurrent() else togglePause()
+        if (!longPressed) playOrPause()
         return true
     }
 
     private fun showInfo(keep: Boolean = false) {
         val channel = queue[index]
         title.text = (if (app.store.isFavorite(channel)) "★ " else "") + channel.name + "   ${index + 1}/${queue.size}"
+        updateTouchControls()
         info.visibility = View.VISIBLE
         handler.removeCallbacks(hideInfo)
         if (!keep) handler.postDelayed(hideInfo, 5_000)

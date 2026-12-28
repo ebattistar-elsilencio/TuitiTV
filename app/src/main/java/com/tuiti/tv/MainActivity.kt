@@ -171,7 +171,8 @@ class MainActivity : AppCompatActivity() {
             empty.visibility = if (result.isEmpty()) View.VISIBLE else View.GONE
             empty.text = when {
                 query.isNotEmpty() -> "Ningún canal coincide con la búsqueda"
-                group == FAVORITES -> "Todavía no tenés favoritos.\nMantené OK sobre un canal para agregarlo."
+                group == FAVORITES -> "Todavía no tenés favoritos.\n" +
+                    (if (app.isPhone) "Mantené apretado un canal para agregarlo." else "Mantené OK sobre un canal para agregarlo.")
                 else -> "Agregá una lista para ver canales"
             }
         }

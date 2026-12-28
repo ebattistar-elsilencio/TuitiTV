@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Bundle
 import android.text.InputType
+import android.view.View
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
@@ -22,7 +23,8 @@ import java.net.NetworkInterface
 import java.security.SecureRandom
 
 class AddListActivity : AppCompatActivity() {
-    private val store get() = (application as App).store
+    private val app get() = application as App
+    private val store get() = app.store
     private var server: PhoneServer? = null
     private val code = randomCode()
 
@@ -37,11 +39,17 @@ class AddListActivity : AppCompatActivity() {
         done.setOnClickListener { finish() }
         findViewById<TextView>(R.id.manual).setOnClickListener { askUrl() }
         done.requestFocus()
+        if (app.isPhone) { // el QR es para otro celular: acá se escribe la dirección directamente
+            findViewById<View>(R.id.qr).visibility = View.GONE
+            findViewById<TextView>(R.id.heading).text = "Agregá una lista"
+            findViewById<TextView>(R.id.steps).text = "Escribí o pegá la dirección de tu lista .m3u."
+            findViewById<TextView>(R.id.manual).text = "Escribir la dirección"
+        }
     }
 
     override fun onStart() {
         super.onStart()
-        startServer()
+        if (!app.isPhone) startServer()
     }
 
     override fun onStop() {

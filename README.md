@@ -10,6 +10,8 @@ escaneando un QR con el celular, y quedan guardadas en la TV.
 - **Reproductor:** ▲▼ o CH+/CH- cambian de canal. Si uno no responde, salta al siguiente.
 - **Pausa y retroceso:** OK pausa y ◀ ▶ saltan 10 segundos. En vivo se retrocede al menos el último minuto visto, y más si el servidor lo permite; la pausa aguanta unos minutos, según la calidad del canal. Los videos grabados siguen donde se dejaron.
 
+- **En el celular:** tocar el video muestra los botones de pausa, 10 segundos, canal y favorito. Las listas se agregan escribiendo la dirección.
+
 ## Compilar
 Con JDK 17, Android SDK 34 y Gradle 8.2: `gradle testDebugUnitTest assembleDebug`.
 También lo compila GitHub Actions y deja el APK como artefacto.

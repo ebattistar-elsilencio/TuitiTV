@@ -24,6 +24,53 @@
         android:paddingEnd="48dp"
         android:paddingBottom="26dp">
 
+        <!-- Solo se muestra al usar la app con el dedo -->
+        <LinearLayout
+            android:id="@+id/touchControls"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clickable="true"
+            android:focusable="false"
+            android:gravity="center"
+            android:visibility="gone">
+
+            <ImageButton
+                android:id="@+id/previous"
+                style="@style/TouchButton"
+                android:contentDescription="Canal anterior"
+                android:src="@drawable/ic_previous" />
+
+            <ImageButton
+                android:id="@+id/rewind"
+                style="@style/TouchButton"
+                android:contentDescription="Retroceder 10 segundos"
+                android:src="@drawable/ic_rewind" />
+
+            <ImageButton
+                android:id="@+id/playPause"
+                style="@style/TouchButton"
+                android:contentDescription="Pausar o seguir"
+                android:src="@drawable/ic_pause" />
+
+            <ImageButton
+                android:id="@+id/forward"
+                style="@style/TouchButton"
+                android:contentDescription="Adelantar 10 segundos"
+                android:src="@drawable/ic_forward" />
+
+            <ImageButton
+                android:id="@+id/next"
+                style="@style/TouchButton"
+                android:contentDescription="Canal siguiente"
+                android:src="@drawable/ic_next" />
+
+            <ImageButton
+                android:id="@+id/favorite"
+                style="@style/TouchButton"
+                android:contentDescription="Favorito"
+                android:src="@drawable/ic_star" />
+        </LinearLayout>
+
         <TextView
             android:id="@+id/title"
             android:layout_width="match_parent"
@@ -42,6 +89,7 @@
             android:textSize="16sp" />
 
         <TextView
+            android:id="@+id/remoteHint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"

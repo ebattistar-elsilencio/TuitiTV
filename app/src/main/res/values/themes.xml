@@ -22,4 +22,13 @@
         <item name="android:textColor">@color/text</item>
         <item name="android:textSize">16sp</item>
     </style>
+    <!-- focusable=false: con foco le sacarían el OK al control remoto -->
+    <style name="TouchButton">
+        <item name="android:layout_width">64dp</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:layout_marginEnd">12dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:focusable">false</item>
+        <item name="android:tint">@color/text</item>
+    </style>
 </resources>
