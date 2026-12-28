@@ -1,0 +1,189 @@
+#EXTM3U
+# Cámaras en vivo de Argentina en YouTube, para Tuiti TV.
+# La app baja este archivo una vez por día: los cambios llegan sin reinstalarla.
+# Canal con una sola cámara: /channel/…/live, que lleva siempre al vivo actual. Con varias: el enlace de cada una.
+# No cambiar tvg-id ni nombre al corregir una dirección: así se conservan los favoritos.
+#EXTINF:-1 tvg-id="yt-costa-kite-bariloche-viento-en-pantalla" tvg-logo="https://i.ytimg.com/vi/MOSl6gl3dss/mqdefault_live.jpg" group-title="Viento;Patagonia",Costa Kite Bariloche: viento en pantalla
+https://www.youtube.com/watch?v=MOSl6gl3dss
+#EXTINF:-1 tvg-id="yt-costa-kite-bariloche-playa-1" tvg-logo="https://i.ytimg.com/vi/4y3_11wSaQI/mqdefault_live.jpg" group-title="Viento;Patagonia",Costa Kite Bariloche: playa 1
+https://www.youtube.com/watch?v=4y3_11wSaQI
+#EXTINF:-1 tvg-id="yt-costa-kite-bariloche-playa-2" tvg-logo="https://i.ytimg.com/vi/JdhH6F0-fZc/mqdefault_live.jpg" group-title="Viento;Patagonia",Costa Kite Bariloche: playa 2
+https://www.youtube.com/watch?v=JdhH6F0-fZc
+#EXTINF:-1 tvg-id="yt-costa-kite-bariloche-nahuel-huapi" tvg-logo="https://i.ytimg.com/vi/dS983pXspcc/mqdefault_live.jpg" group-title="Viento;Patagonia",Costa Kite Bariloche: Nahuel Huapi
+https://www.youtube.com/watch?v=dS983pXspcc
+#EXTINF:-1 tvg-id="yt-san-clemente-muelle" tvg-logo="https://i.ytimg.com/vi/7-HICh8vQpg/mqdefault_live.jpg" group-title="Costa atlántica",San Clemente: muelle
+https://www.youtube.com/watch?v=7-HICh8vQpg
+#EXTINF:-1 tvg-id="yt-san-clemente-playa" tvg-logo="https://i.ytimg.com/vi/AanVdZD6jAk/mqdefault_live.jpg" group-title="Costa atlántica",San Clemente: playa
+https://www.youtube.com/watch?v=AanVdZD6jAk
+#EXTINF:-1 tvg-id="yt-san-clemente-puerto" tvg-logo="https://i.ytimg.com/vi/kohQ2uMX834/mqdefault_live.jpg" group-title="Costa atlántica",San Clemente: puerto
+https://www.youtube.com/watch?v=kohQ2uMX834
+#EXTINF:-1 tvg-id="yt-san-clemente-panoramica" tvg-logo="https://i.ytimg.com/vi/tTlkOHf4lts/mqdefault_live.jpg" group-title="Costa atlántica",San Clemente: panorámica
+https://www.youtube.com/watch?v=tTlkOHf4lts
+#EXTINF:-1 tvg-id="yt-san-clemente-ciudad" tvg-logo="https://i.ytimg.com/vi/yDN8cS8sxF4/mqdefault_live.jpg" group-title="Costa atlántica",San Clemente: ciudad
+https://www.youtube.com/watch?v=yDN8cS8sxF4
+#EXTINF:-1 tvg-id="yt-san-clemente-centro" tvg-logo="https://i.ytimg.com/vi/49O3OrZzzRk/mqdefault_live.jpg" group-title="Costa atlántica",San Clemente: centro
+https://www.youtube.com/watch?v=49O3OrZzzRk
+#EXTINF:-1 tvg-id="yt-santa-teresita-costa" tvg-logo="https://i.ytimg.com/vi/ctq1PDNjn48/mqdefault_live.jpg" group-title="Costa atlántica",Santa Teresita: costa
+https://www.youtube.com/watch?v=ctq1PDNjn48
+#EXTINF:-1 tvg-id="yt-santa-teresita-peatonal" tvg-logo="https://i.ytimg.com/vi/vDtpIX5wLG4/mqdefault_live.jpg" group-title="Costa atlántica",Santa Teresita: peatonal
+https://www.youtube.com/watch?v=vDtpIX5wLG4
+#EXTINF:-1 tvg-id="yt-las-toninas-estado-del-mar" tvg-logo="https://i.ytimg.com/vi/E9lmApTI6m0/mqdefault_live.jpg" group-title="Costa atlántica",Las Toninas: estado del mar
+https://www.youtube.com/channel/UCHdbazdv0M-_g7cgDKYV7dw/live
+#EXTINF:-1 tvg-id="yt-san-bernardo-playa" tvg-logo="https://i.ytimg.com/vi/ONhWpU8JbWQ/mqdefault_live.jpg" group-title="Costa atlántica",San Bernardo: playa
+https://www.youtube.com/watch?v=ONhWpU8JbWQ
+#EXTINF:-1 tvg-id="yt-san-bernardo-peatonal" tvg-logo="https://i.ytimg.com/vi/v6l6NuYErjo/mqdefault_live.jpg" group-title="Costa atlántica",San Bernardo: peatonal
+https://www.youtube.com/watch?v=v6l6NuYErjo
+#EXTINF:-1 tvg-id="yt-mar-de-ajo-centro" tvg-logo="https://i.ytimg.com/vi/4ntuBVWkMb0/mqdefault_live.jpg" group-title="Costa atlántica",Mar de Ajó: centro
+https://www.youtube.com/watch?v=4ntuBVWkMb0
+#EXTINF:-1 tvg-id="yt-pinamar-y-villa-gesell-rametv" tvg-logo="https://i.ytimg.com/vi/h8YOdg6uy5M/mqdefault_live.jpg" group-title="Costa atlántica",Pinamar y Villa Gesell: RameTV
+https://www.youtube.com/channel/UCZAemnoJjiqtn7Zml6HpUhQ/live
+#EXTINF:-1 tvg-id="yt-pinamar-power-pinamar" tvg-logo="https://i.ytimg.com/vi/PU6lB1H7Z8g/mqdefault_live.jpg" group-title="Costa atlántica",Pinamar: Power Pinamar
+https://www.youtube.com/channel/UCjeImUhRB1SLqN-svqDRJJw/live
+#EXTINF:-1 tvg-id="yt-mar-chiquita-marchi-tv" tvg-logo="https://i.ytimg.com/vi/vgEZcakIqdI/mqdefault_live.jpg" group-title="Costa atlántica",Mar Chiquita: Marchi TV
+https://www.youtube.com/channel/UCUqGR69RKBZ2sZbSpTThvkw/live
+#EXTINF:-1 tvg-id="yt-mar-del-sud-playa" tvg-logo="https://i.ytimg.com/vi/lsAXC0vHLDc/mqdefault_live.jpg" group-title="Costa atlántica",Mar del Sud: playa
+https://www.youtube.com/channel/UCBeVyugrRCdu9TYwQlf1aLQ/live
+#EXTINF:-1 tvg-id="yt-necochea-playa-1" tvg-logo="https://i.ytimg.com/vi/I2VvSE0fyz4/mqdefault_live.jpg" group-title="Costa atlántica",Necochea: playa 1
+https://www.youtube.com/watch?v=I2VvSE0fyz4
+#EXTINF:-1 tvg-id="yt-necochea-playa-2" tvg-logo="https://i.ytimg.com/vi/FqgTC1hW2TE/mqdefault_live.jpg" group-title="Costa atlántica",Necochea: playa 2
+https://www.youtube.com/watch?v=FqgTC1hW2TE
+#EXTINF:-1 tvg-id="yt-necochea-y-quequen-canal-3" tvg-logo="https://i.ytimg.com/vi/j9sAhgjupSk/mqdefault_live.jpg" group-title="Costa atlántica",Necochea y Quequén: Canal 3
+https://www.youtube.com/channel/UCAgxFGC8gzebUec2stPLtFg/live
+#EXTINF:-1 tvg-id="yt-claromeco-la-100" tvg-logo="https://i.ytimg.com/vi/4pYrCR-Sz8M/mqdefault_live.jpg" group-title="Costa atlántica",Claromecó: La 100
+https://www.youtube.com/watch?v=4pYrCR-Sz8M
+#EXTINF:-1 tvg-id="yt-claromeco-radio-claromeco" tvg-logo="https://i.ytimg.com/vi/tZXSbU9RyX4/mqdefault_live.jpg" group-title="Costa atlántica",Claromecó: Radio Claromecó
+https://www.youtube.com/watch?v=tZXSbU9RyX4
+#EXTINF:-1 tvg-id="yt-claromeco-parador-samoa" tvg-logo="https://i.ytimg.com/vi/B3sUnp8KOUs/mqdefault_live.jpg" group-title="Costa atlántica",Claromecó: Parador Samoa
+https://www.youtube.com/channel/UCzEVQPs83N3NwMy07d6LG9w/live
+#EXTINF:-1 tvg-id="yt-monte-hermoso-playa" tvg-logo="https://i.ytimg.com/vi/xN7rHFf6Di0/mqdefault_live.jpg" group-title="Costa atlántica",Monte Hermoso: playa
+https://www.youtube.com/channel/UCDzzRs1hISz8Fx7xgv4gl0A/live
+#EXTINF:-1 tvg-id="yt-bahia-blanca-muelle-de-puerto-galvan" tvg-logo="https://i.ytimg.com/vi/sSR-9omr5UY/mqdefault_live.jpg" group-title="Costa atlántica",Bahía Blanca: muelle de Puerto Galván
+https://www.youtube.com/channel/UCOy3TjDMHC2KZOC_8kO96vQ/live
+#EXTINF:-1 tvg-id="yt-las-grutas" tvg-logo="https://i.ytimg.com/vi/HjU6tw4XrWQ/mqdefault_live.jpg" group-title="Costa atlántica;Patagonia",Las Grutas
+https://www.youtube.com/channel/UCHl3vUTOQ-CjsI5anQo34jg/live
+#EXTINF:-1 tvg-id="yt-bahia-creek" tvg-logo="https://i.ytimg.com/vi/5drjJ_eO3h4/mqdefault_live.jpg" group-title="Costa atlántica;Patagonia",Bahía Creek
+https://www.youtube.com/channel/UCSydaxRjDOdAvPRTAjulBXQ/live
+#EXTINF:-1 tvg-id="yt-comodoro-y-rada-tilly" tvg-logo="https://i.ytimg.com/vi/Mxf4lFs6d50/mqdefault_live.jpg" group-title="Costa atlántica;Patagonia",Comodoro y Rada Tilly
+https://www.youtube.com/watch?v=Mxf4lFs6d50
+#EXTINF:-1 tvg-id="yt-cipolletti-isla-jordan" tvg-logo="https://i.ytimg.com/vi/JIIqhDJiff4/mqdefault_live.jpg" group-title="Patagonia",Cipolletti: Isla Jordán
+https://www.youtube.com/watch?v=JIIqhDJiff4
+#EXTINF:-1 tvg-id="yt-cipolletti-rotonda-moreno-y-mengelle" tvg-logo="https://i.ytimg.com/vi/GH68NUHAyXE/mqdefault_live.jpg" group-title="Patagonia;Rutas y tránsito",Cipolletti: rotonda Moreno y Mengelle
+https://www.youtube.com/watch?v=GH68NUHAyXE
+#EXTINF:-1 tvg-id="yt-cipolletti-complejo-cultural" tvg-logo="https://i.ytimg.com/vi/4BPRcxzPW9I/mqdefault_live.jpg" group-title="Patagonia",Cipolletti: Complejo Cultural
+https://www.youtube.com/watch?v=4BPRcxzPW9I
+#EXTINF:-1 tvg-id="yt-catriel-cruce-de-rutas" tvg-logo="https://i.ytimg.com/vi/KTDz8C6IENA/mqdefault_live.jpg" group-title="Patagonia;Rutas y tránsito",Catriel: cruce de rutas
+https://www.youtube.com/channel/UCuc4eHUj2wsJiruSYHxEQGw/live
+#EXTINF:-1 tvg-id="yt-sierra-colorada-obra-del-hospital" tvg-logo="https://i.ytimg.com/vi/Dystr7XH5u4/mqdefault_live.jpg" group-title="Patagonia",Sierra Colorada: obra del hospital
+https://www.youtube.com/channel/UCJW-6j11r2CAIGQBO-VvjmA/live
+#EXTINF:-1 tvg-id="yt-bariloche-lagos-y-centro" tvg-logo="https://i.ytimg.com/vi/ZXioePuiFIw/mqdefault_live.jpg" group-title="Patagonia",Bariloche: lagos y centro
+https://www.youtube.com/watch?v=ZXioePuiFIw
+#EXTINF:-1 tvg-id="yt-bariloche-mitre-y-rolando" tvg-logo="https://i.ytimg.com/vi/olaw1Wkpf44/mqdefault_live.jpg" group-title="Patagonia",Bariloche: Mitre y Rolando
+https://www.youtube.com/watch?v=olaw1Wkpf44
+#EXTINF:-1 tvg-id="yt-bariloche-calle-beschtedt" tvg-logo="https://i.ytimg.com/vi/OlGMdFHmQMQ/mqdefault_live.jpg" group-title="Patagonia",Bariloche: calle Beschtedt
+https://www.youtube.com/watch?v=OlGMdFHmQMQ
+#EXTINF:-1 tvg-id="yt-el-bolson" tvg-logo="https://i.ytimg.com/vi/UwS7_eZsnqo/mqdefault_live.jpg" group-title="Patagonia",El Bolsón
+https://www.youtube.com/watch?v=UwS7_eZsnqo
+#EXTINF:-1 tvg-id="yt-esquel" tvg-logo="https://i.ytimg.com/vi/S9BfRbOHpOs/mqdefault_live.jpg" group-title="Patagonia",Esquel
+https://www.youtube.com/channel/UCV8e8yzGaFh7_S3Un9X-6MQ/live
+#EXTINF:-1 tvg-id="yt-trevelin" tvg-logo="https://i.ytimg.com/vi/4XksF1fkIIY/mqdefault_live.jpg" group-title="Patagonia",Trevelin
+https://www.youtube.com/channel/UCYaxjqu9JwTtGRgS2VAPNDw/live
+#EXTINF:-1 tvg-id="yt-el-calafate-y-el-chalten" tvg-logo="https://i.ytimg.com/vi/BXt-A2qwOdU/mqdefault_live.jpg" group-title="Patagonia",El Calafate y El Chaltén
+https://www.youtube.com/channel/UC4-_9wNSp9Pd8sxH_cB7C6Q/live
+#EXTINF:-1 tvg-id="yt-ushuaia" tvg-logo="https://i.ytimg.com/vi/FKu3uOfk3qY/mqdefault_live.jpg" group-title="Patagonia",Ushuaia
+https://www.youtube.com/watch?v=FKu3uOfk3qY
+#EXTINF:-1 tvg-id="yt-tolhuin" tvg-logo="https://i.ytimg.com/vi/BZCkK1pRO3k/mqdefault_live.jpg" group-title="Patagonia",Tolhuin
+https://www.youtube.com/watch?v=BZCkK1pRO3k
+#EXTINF:-1 tvg-id="yt-rio-grande" tvg-logo="https://i.ytimg.com/vi/dSOWER6MtKo/mqdefault_live.jpg" group-title="Patagonia",Río Grande
+https://www.youtube.com/watch?v=dSOWER6MtKo
+#EXTINF:-1 tvg-id="yt-patagonia-varias-ciudades" tvg-logo="https://i.ytimg.com/vi/8MhY4vTPzzk/mqdefault_live.jpg" group-title="Patagonia",Patagonia: varias ciudades
+https://www.youtube.com/watch?v=8MhY4vTPzzk
+#EXTINF:-1 tvg-id="yt-pinguinos-nido-1" tvg-logo="https://i.ytimg.com/vi/QMAn2H-7J50/mqdefault_live.jpg" group-title="Fauna de Chubut",Pingüinos: nido 1
+https://www.youtube.com/watch?v=QMAn2H-7J50
+#EXTINF:-1 tvg-id="yt-pinguinos-nido-2" tvg-logo="https://i.ytimg.com/vi/Q4ZrAd7vaao/mqdefault_live.jpg" group-title="Fauna de Chubut",Pingüinos: nido 2
+https://www.youtube.com/watch?v=Q4ZrAd7vaao
+#EXTINF:-1 tvg-id="yt-pinguinos-sendero" tvg-logo="https://i.ytimg.com/vi/e7XvruS98Ig/mqdefault_live.jpg" group-title="Fauna de Chubut",Pingüinos: sendero
+https://www.youtube.com/watch?v=e7XvruS98Ig
+#EXTINF:-1 tvg-id="yt-ballenas-isla-tovita" tvg-logo="https://i.ytimg.com/vi/2jv4dgnGvUM/mqdefault_live.jpg" group-title="Fauna de Chubut",Ballenas: Isla Tovita
+https://www.youtube.com/watch?v=2jv4dgnGvUM
+#EXTINF:-1 tvg-id="yt-cormoranes-isla-tovita" tvg-logo="https://i.ytimg.com/vi/6Pn4Oi4wYu4/mqdefault_live.jpg" group-title="Fauna de Chubut",Cormoranes: Isla Tovita
+https://www.youtube.com/watch?v=6Pn4Oi4wYu4
+#EXTINF:-1 tvg-id="yt-gaviotas-de-olrog-isla-vernaci" tvg-logo="https://i.ytimg.com/vi/MxFpNxzzyPA/mqdefault_live.jpg" group-title="Fauna de Chubut",Gaviotas de Olrog: Isla Vernaci
+https://www.youtube.com/watch?v=MxFpNxzzyPA
+#EXTINF:-1 tvg-id="yt-gaviotines-isla-larga" tvg-logo="https://i.ytimg.com/vi/ahHqUKPHNTQ/mqdefault_live.jpg" group-title="Fauna de Chubut",Gaviotines: Isla Larga
+https://www.youtube.com/watch?v=ahHqUKPHNTQ
+#EXTINF:-1 tvg-id="yt-petreles-isla-gran-robredo" tvg-logo="https://i.ytimg.com/vi/zI92XP5OA4Q/mqdefault_live.jpg" group-title="Fauna de Chubut",Petreles: Isla Gran Robredo
+https://www.youtube.com/watch?v=zI92XP5OA4Q
+#EXTINF:-1 tvg-id="yt-corrientes-capital" tvg-logo="https://i.ytimg.com/vi/AAb1Z8lvwu4/mqdefault_live.jpg" group-title="Litoral",Corrientes capital
+https://www.youtube.com/channel/UCuqJzmFMMcell1UHiF7dkDg/live
+#EXTINF:-1 tvg-id="yt-puente-belgrano-corrientes-y-chaco" tvg-logo="https://i.ytimg.com/vi/nyCHyVWtMhk/mqdefault_live.jpg" group-title="Litoral;Rutas y tránsito",Puente Belgrano: Corrientes y Chaco
+https://www.youtube.com/channel/UC2RkL2eATR1V6H8g4eNfA5Q/live
+#EXTINF:-1 tvg-id="yt-paso-de-los-libres-y-uruguaiana" tvg-logo="https://i.ytimg.com/vi/X7SHxq4XflI/mqdefault_live.jpg" group-title="Litoral",Paso de los Libres y Uruguaiana
+https://www.youtube.com/watch?v=X7SHxq4XflI
+#EXTINF:-1 tvg-id="yt-peaje-ituzaingo" tvg-logo="https://i.ytimg.com/vi/SeMbzrq8dCk/mqdefault_live.jpg" group-title="Litoral;Rutas y tránsito",Peaje Ituzaingó
+https://www.youtube.com/watch?v=SeMbzrq8dCk
+#EXTINF:-1 tvg-id="yt-cerro-chapa-misiones" tvg-logo="https://i.ytimg.com/vi/gBu0hoHFF9A/mqdefault_live.jpg" group-title="Litoral",Cerro Chapá, Misiones
+https://www.youtube.com/channel/UCZsQTGSA_svZhbf6_EmB-1w/live
+#EXTINF:-1 tvg-id="yt-peaje-santa-ana-misiones" tvg-logo="https://i.ytimg.com/vi/DJcHGg59SYo/mqdefault_live.jpg" group-title="Litoral;Rutas y tránsito",Peaje Santa Ana, Misiones
+https://www.youtube.com/watch?v=DJcHGg59SYo
+#EXTINF:-1 tvg-id="yt-peaje-fachinal-misiones" tvg-logo="https://i.ytimg.com/vi/1ROkNqLkpiw/mqdefault_live.jpg" group-title="Litoral;Rutas y tránsito",Peaje Fachinal, Misiones
+https://www.youtube.com/watch?v=1ROkNqLkpiw
+#EXTINF:-1 tvg-id="yt-peaje-colonia-victoria-misiones" tvg-logo="https://i.ytimg.com/vi/A96qkSP9Ci8/mqdefault_live.jpg" group-title="Litoral;Rutas y tránsito",Peaje Colonia Victoria, Misiones
+https://www.youtube.com/watch?v=A96qkSP9Ci8
+#EXTINF:-1 tvg-id="yt-gualeguaychu-costanera" tvg-logo="https://i.ytimg.com/vi/zOEuyk-gG2Q/mqdefault_live.jpg" group-title="Litoral",Gualeguaychú: costanera
+https://www.youtube.com/channel/UCv6lZb7ZMnjJXwrizBP2DlA/live
+#EXTINF:-1 tvg-id="yt-gualeguaychu-nandubaysal" tvg-logo="https://i.ytimg.com/vi/ZDkC0IDnzTM/mqdefault_live.jpg" group-title="Litoral",Gualeguaychú: Ñandubaysal
+https://www.youtube.com/channel/UCDAbblTcWRHw2BBkmKT3hYg/live
+#EXTINF:-1 tvg-id="yt-concepcion-del-uruguay-isla-del-puerto" tvg-logo="https://i.ytimg.com/vi/ngJTMWiGScM/mqdefault_live.jpg" group-title="Litoral",Concepción del Uruguay: Isla del Puerto
+https://www.youtube.com/channel/UCsmzTJbNuy015yk-9lh_cnw/live
+#EXTINF:-1 tvg-id="yt-santa-fe-toda-la-provincia" tvg-logo="https://i.ytimg.com/vi/FMskPL2TLaY/mqdefault_live.jpg" group-title="Litoral",Santa Fe: toda la provincia
+https://www.youtube.com/watch?v=FMskPL2TLaY
+#EXTINF:-1 tvg-id="yt-santa-fe-los-troncos" tvg-logo="https://i.ytimg.com/vi/3e65os9hBsw/mqdefault_live.jpg" group-title="Litoral",Santa Fe: Los Troncos
+https://www.youtube.com/watch?v=3e65os9hBsw
+#EXTINF:-1 tvg-id="yt-santa-fe-aristobulo-del-valle" tvg-logo="https://i.ytimg.com/vi/_Yi-AKjTEK4/mqdefault_live.jpg" group-title="Litoral",Santa Fe: Aristóbulo del Valle
+https://www.youtube.com/watch?v=_Yi-AKjTEK4
+#EXTINF:-1 tvg-id="yt-santa-fe-barrio-belgrano" tvg-logo="https://i.ytimg.com/vi/o2OXHQD0Lpc/mqdefault_live.jpg" group-title="Litoral",Santa Fe: barrio Belgrano
+https://www.youtube.com/watch?v=o2OXHQD0Lpc
+#EXTINF:-1 tvg-id="yt-tostado-obelisco" tvg-logo="https://i.ytimg.com/vi/k_hwtBzycoA/mqdefault_live.jpg" group-title="Litoral",Tostado: obelisco
+https://www.youtube.com/channel/UCgswSDlbnSfVuIYv_2-X5lA/live
+#EXTINF:-1 tvg-id="yt-reconquista-centro-de-monitoreo" tvg-logo="https://i.ytimg.com/vi/QDR7ra2p-eo/mqdefault_live.jpg" group-title="Litoral;Rutas y tránsito",Reconquista: centro de monitoreo
+https://www.youtube.com/channel/UCtMufgcWMajSyFjQc0NHvJQ/live
+#EXTINF:-1 tvg-id="yt-buenos-aires-obelisco-y-9-de-julio" tvg-logo="https://i.ytimg.com/vi/Z9OskLiTYMs/mqdefault_live.jpg" group-title="Centro;Rutas y tránsito",Buenos Aires: Obelisco y 9 de Julio
+https://www.youtube.com/channel/UC6UNAtHxhjnYlV_1FF-l4zA/live
+#EXTINF:-1 tvg-id="yt-buenos-aires-ciudad" tvg-logo="https://i.ytimg.com/vi/xoyKM6BQceM/mqdefault_live.jpg" group-title="Centro",Buenos Aires: ciudad
+https://www.youtube.com/watch?v=xoyKM6BQceM
+#EXTINF:-1 tvg-id="yt-quilmes-la-pajarera-pesca" tvg-logo="https://i.ytimg.com/vi/3j8XzNfAdWw/mqdefault_live.jpg" group-title="Centro",Quilmes: La Pajarera, pesca
+https://www.youtube.com/channel/UCJYUZb2p_GvJdQjmzOuzfvA/live
+#EXTINF:-1 tvg-id="yt-tandil" tvg-logo="https://i.ytimg.com/vi/zyaK2eqfCCs/mqdefault_live.jpg" group-title="Centro",Tandil
+https://www.youtube.com/channel/UCWpOkrhK4BEV-rP8-MqNZzA/live
+#EXTINF:-1 tvg-id="yt-chascomus-camara-1" tvg-logo="https://i.ytimg.com/vi/sNhnmSxh9bc/mqdefault_live.jpg" group-title="Centro",Chascomús: cámara 1
+https://www.youtube.com/channel/UCW239PgL_OetY7uCl-v3Cvw/live
+#EXTINF:-1 tvg-id="yt-chascomus-camara-2" tvg-logo="https://i.ytimg.com/vi/8p1wCp82I1A/mqdefault_live.jpg" group-title="Centro",Chascomús: cámara 2
+https://www.youtube.com/channel/UCfliWNdoXEGSDrv3ivavLgg/live
+#EXTINF:-1 tvg-id="yt-san-pedro" tvg-logo="https://i.ytimg.com/vi/Nf_npwKszek/mqdefault_live.jpg" group-title="Centro",San Pedro
+https://www.youtube.com/channel/UCZUX4m-XonOz3DzPRByq2rQ/live
+#EXTINF:-1 tvg-id="yt-daireaux-estacion-meteorologica" tvg-logo="https://i.ytimg.com/vi/YR4LVQ0wXgs/mqdefault_live.jpg" group-title="Centro",Daireaux: estación meteorológica
+https://www.youtube.com/channel/UCEqH1DHacLT-p5hyTZgi9XA/live
+#EXTINF:-1 tvg-id="yt-villa-maria-puente" tvg-logo="https://i.ytimg.com/vi/IGnDng_QUcc/mqdefault_live.jpg" group-title="Centro;Rutas y tránsito",Villa María: puente
+https://www.youtube.com/channel/UCl5P2zJoH1gBdf38AiYALKA/live
+#EXTINF:-1 tvg-id="yt-uritorco-alto-misterio" tvg-logo="https://i.ytimg.com/vi/WP6euMypQoE/mqdefault_live.jpg" group-title="Centro",Uritorco: Alto Misterio
+https://www.youtube.com/channel/UC99a9Ji0gmnLujZijfklw_g/live
+#EXTINF:-1 tvg-id="yt-uritorco-magia-del-monte" tvg-logo="https://i.ytimg.com/vi/wtrPMtUfoec/mqdefault_live.jpg" group-title="Centro",Uritorco: Magia del Monte
+https://www.youtube.com/watch?v=wtrPMtUfoec
+#EXTINF:-1 tvg-id="yt-uritorco-vivi-capilla" tvg-logo="https://i.ytimg.com/vi/HUXuwnOPlug/mqdefault_live.jpg" group-title="Centro",Uritorco: Vivi Capilla
+https://www.youtube.com/channel/UCJF7ET5Q44GjlCkKgbndZ1g/live
+#EXTINF:-1 tvg-id="yt-capilla-del-monte-dique-el-cajon" tvg-logo="https://i.ytimg.com/vi/BwlGYyorQ-4/mqdefault_live.jpg" group-title="Centro",Capilla del Monte: dique El Cajón
+https://www.youtube.com/watch?v=BwlGYyorQ-4
+#EXTINF:-1 tvg-id="yt-carlos-paz-aerosilla" tvg-logo="https://i.ytimg.com/vi/43nxs5XZB18/mqdefault_live.jpg" group-title="Centro",Carlos Paz: Aerosilla
+https://www.youtube.com/channel/UC4VCVim7hyoLDd3qrQ8ybAQ/live
+#EXTINF:-1 tvg-id="yt-general-pico" tvg-logo="https://i.ytimg.com/vi/ltYqUG832mc/mqdefault_live.jpg" group-title="Centro",General Pico
+https://www.youtube.com/channel/UCx8Qci1PBJWIW6GXVYFRNvQ/live
+#EXTINF:-1 tvg-id="yt-paseos-y-turismo" tvg-logo="https://i.ytimg.com/vi/RugYzs0uftE/mqdefault_live.jpg" group-title="Todo el país",Paseos y Turismo
+https://www.youtube.com/watch?v=RugYzs0uftE
+#EXTINF:-1 tvg-id="yt-clima-argentina-en-vivo" tvg-logo="https://i.ytimg.com/vi/y1lkZyya6bU/mqdefault_live.jpg" group-title="Todo el país",Clima Argentina en Vivo
+https://www.youtube.com/channel/UCi3goFDCwx8k59RSVp4mKoQ/live
+#EXTINF:-1 tvg-id="yt-argentina-247" tvg-logo="https://i.ytimg.com/vi/bCuoe0pi_ik/mqdefault_live.jpg" group-title="Todo el país",Argentina 247
+https://www.youtube.com/channel/UCTm1SqjgSRJFbPxPNEWb_ig/live
+#EXTINF:-1 tvg-id="yt-argentina-news" tvg-logo="https://i.ytimg.com/vi/1aEodCn83mI/mqdefault_live.jpg" group-title="Todo el país",Argentina News
+https://www.youtube.com/channel/UCDpemLDxPZ9EB0dM83L3irw/live
+#EXTINF:-1 tvg-id="yt-tiempo-argentina" tvg-logo="https://i.ytimg.com/vi/Nw-LHVTLGqM/mqdefault_live.jpg" group-title="Todo el país",Tiempo Argentina
+https://www.youtube.com/channel/UCf9JiB5sJk0mV3NE_xHNNzQ/live

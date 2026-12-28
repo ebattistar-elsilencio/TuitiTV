@@ -12,20 +12,24 @@ import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 private const val FAVORITES = "\u0000favoritos"
 private const val ALL = "\u0000todos"
 private const val COLUMNS = 4
 private const val DAY_MS = 24 * 60 * 60 * 1000L
+private const val YOUTUBE_WAIT_MS = 8_000L
 
 class MainActivity : AppCompatActivity() {
     private val app get() = application as App
@@ -39,6 +43,7 @@ class MainActivity : AppCompatActivity() {
     private var loadJob: Job? = null
     private var filterJob: Job? = null
     private var refreshing = false
+    private var youTubeJob: Job? = null
 
     private lateinit var listsButton: TextView
     private lateinit var search: EditText
@@ -213,16 +218,36 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun play(index: Int) {
-        app.queue = channelAdapter.items
-        startActivity(PlayerActivity.intent(this, index))
+        val channel = channelAdapter.items[index]
+        if (YouTube.handles(channel)) return openYouTube(channel)
+        playFrom(channelAdapter.items, channel)
+    }
+
+    /** El reproductor recorre con ▲▼ solo lo que puede mostrar: sin los canales de YouTube. */
+    private fun playFrom(channels: List<Channel>, channel: Channel) {
+        app.queue = channels.filterNot(YouTube::handles)
+        startActivity(PlayerActivity.intent(this, app.queue.indexOfFirst { it === channel }))
+    }
+
+    private fun openYouTube(channel: Channel) {
+        if (youTubeJob?.isActive == true) return // ya se está abriendo una
+        toast("Abriendo ${channel.name} en YouTube…")
+        youTubeJob = lifecycleScope.launch {
+            // Aparte de este trabajo: si la descarga se cuelga, no hay que esperarla para abrir otra.
+            val search = lifecycleScope.async(Dispatchers.IO) { YouTube.resolve(channel.url) }
+            val url = withTimeoutOrNull(YOUTUBE_WAIT_MS) { search.await() } ?: channel.url
+            // Si mientras tanto se salió de la app, no aparece YouTube de golpe.
+            if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) && !YouTube.open(this@MainActivity, url)) {
+                toast("No se pudo abrir: falta la app de YouTube")
+            }
+        }
     }
 
     private fun resumeLast(last: Channel) {
         lifecycleScope.launch {
             val all = app.load().await().channels
-            val index = all.indexOfFirst { it.key == last.key }
-            app.queue = if (index >= 0) all else listOf(last)
-            startActivity(PlayerActivity.intent(this@MainActivity, maxOf(index, 0)))
+            val current = all.find { it.key == last.key }
+            if (current == null) playFrom(listOf(last), last) else playFrom(all, current)
         }
     }
 
@@ -359,6 +384,7 @@ class MainActivity : AppCompatActivity() {
             options += "$mark${l.name} (${l.count} canales)" to { store.select(l.id); group = ALL; search.setText(""); reload(); refreshIfOld() }
         }
         options += "+ Agregar lista" to ::openAdd
+        if (lists.none { it.url == YouTube.CAMERAS_URL }) options += "+ Agregar “${YouTube.CAMERAS_NAME}” (YouTube)" to ::addCameras
         if (active != null) {
             options += "Actualizar ${active.name} ahora" to { refresh(active, silent = false) }
             options += "Grupos: crear o mostrar ocultos…" to ::showGroupsMenu
@@ -369,6 +395,19 @@ class MainActivity : AppCompatActivity() {
             }
         }
         menu("Mis listas", options)
+    }
+
+    private fun addCameras() {
+        toast("Descargando ${YouTube.CAMERAS_NAME}…")
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) { runCatching { store.add(YouTube.CAMERAS_NAME, YouTube.CAMERAS_URL) } }
+            result.onSuccess {
+                group = ALL
+                search.setText("")
+                reload()
+                toast("Lista agregada: ${it.count} cámaras")
+            }.onFailure { toast("No se pudo agregar: ${friendly(it)}") }
+        }
     }
 
     private fun showRemoveMenu() = menu("¿Qué lista querés borrar?", store.lists().map { list ->
