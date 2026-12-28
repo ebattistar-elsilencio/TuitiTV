@@ -51,6 +51,13 @@ class PlayerActivity : AppCompatActivity() {
     private lateinit var status: TextView
 
     private val hideInfo = Runnable { info.visibility = View.GONE }
+    private val refreshInfo = object : Runnable {
+        override fun run() { // en pausa el vivo se sigue alejando
+            if (info.visibility != View.VISIBLE) return
+            if (wasPlaying) showStatus()
+            handler.postDelayed(this, 1_000)
+        }
+    }
     private val skip = Runnable { move(direction) }
     private val onTimeout = Runnable { channelFailed() }
 
@@ -252,8 +259,7 @@ class PlayerActivity : AppCompatActivity() {
         val window = window()
         if (!wasPlaying || window == null) return
         if (!window.isSeekable) {
-            status.text = "Este canal no permite retroceder ni adelantar"
-            showInfo(keep = !p.playWhenReady)
+            Toast.makeText(this, "Este canal no permite retroceder ni adelantar", Toast.LENGTH_SHORT).show()
             return
         }
         if (window.isLive) {
@@ -341,6 +347,8 @@ class PlayerActivity : AppCompatActivity() {
         info.visibility = View.VISIBLE
         handler.removeCallbacks(hideInfo)
         if (!keep) handler.postDelayed(hideInfo, 5_000)
+        handler.removeCallbacks(refreshInfo)
+        handler.postDelayed(refreshInfo, 1_000)
     }
 
     companion object {
