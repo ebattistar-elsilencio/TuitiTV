@@ -40,6 +40,13 @@ class StoreTest {
         assertEquals(null, store().position(channel))
     }
 
+    @Test fun `pegar una direccion completa despues de https no la repite`() {
+        val store = store()
+        assertEquals("https://x/ar.m3u", store.add("", "https://https://x/ar.m3u").url)
+        assertEquals("http://x/ar.m3u", store.add("", "https://http://x/ar.m3u ").url)
+        assertEquals("https://x/?u=https://y/l.m3u", store.add("", "https://x/?u=https://y/l.m3u").url)
+    }
+
     @Test fun `si falla la actualizacion queda la ultima copia`() {
         val store = store()
         val list = store.add("", "https://x/ar.m3u")

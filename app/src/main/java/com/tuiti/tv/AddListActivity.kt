@@ -5,6 +5,7 @@ import android.graphics.Color
 import android.os.Bundle
 import android.text.InputType
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
@@ -95,13 +96,19 @@ class AddListActivity : AppCompatActivity() {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
             setText("https://")
             setSelection(text.length)
+            // En horizontal el teclado no debe tapar el diálogo, y su tecla ✓ también agrega.
+            imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI
         }
-        AlertDialog.Builder(this)
+        val dialog = AlertDialog.Builder(this)
             .setTitle("Dirección de la lista (.m3u)")
             .setView(input)
             .setNegativeButton("Cancelar", null)
             .setPositiveButton("Agregar") { _, _ -> add(input.text.toString()) }
             .show()
+        input.setOnEditorActionListener { _, action, _ ->
+            if (action == EditorInfo.IME_ACTION_DONE) dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            action == EditorInfo.IME_ACTION_DONE
+        }
     }
 
     private fun add(url: String) {

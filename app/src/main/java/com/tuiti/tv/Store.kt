@@ -56,7 +56,8 @@ class Store(private val dir: File, private val download: (String) -> String = Do
 
     /** Descarga y guarda. Si la dirección ya estaba, la actualiza en vez de duplicarla. */
     fun add(rawName: String, rawUrl: String): Playlist {
-        val url = rawUrl.trim()
+        // El campo ya trae "https://": al pegar una dirección completa queda repetido.
+        val url = rawUrl.trim().replace(REPEATED_SCHEME, "")
         if (!url.startsWith("http://", true) && !url.startsWith("https://", true)) {
             throw IOException("La dirección tiene que empezar con http:// o https://")
         }
@@ -199,5 +200,8 @@ class Store(private val dir: File, private val download: (String) -> String = Do
         )
     }
 
-    private companion object { const val MAX_POSITIONS = 200 }
+    private companion object {
+        const val MAX_POSITIONS = 200
+        val REPEATED_SCHEME = Regex("^(https?://)+(?=https?://)", RegexOption.IGNORE_CASE)
+    }
 }
